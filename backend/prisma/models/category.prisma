@@ -1,0 +1,37 @@
+model Category {
+    id        String         @id @default(uuid(7)) @db.Uuid
+    name      String
+    parentId  String?        @db.Uuid
+    parent    Category?      @relation("CategoryHierarchy", fields: [parentId], references: [id])
+    children  Category[]     @relation("CategoryHierarchy")
+    products  CategoryItem[]
+    createdAt DateTime       @default(now())
+    updatedAt DateTime       @updatedAt
+    deletedAt DateTime?
+    createdBy String         @db.Uuid
+    updatedBy String?        @db.Uuid
+
+    @@index([parentId])
+}
+
+model CategoryItem {
+    categoryId String    @db.Uuid
+    productId  String    @db.Uuid
+    createdAt  DateTime  @default(now())
+    deletedAt  DateTime?
+    createdBy  String    @db.Uuid
+    category   Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+    product    Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+    @@id([categoryId, productId])
+    @@index([productId])
+}
+
+model DeliveryRecipient {
+    id          String   @id @default(uuid(7)) @db.Uuid
+    name        String
+    phoneNumber String
+    address     String
+    latitude    Decimal?
+    longitude   Decimal?
+}

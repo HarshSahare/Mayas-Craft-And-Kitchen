@@ -1,0 +1,21 @@
+model User {
+    id           String      @id @default(uuid(7)) @db.Uuid
+    phoneNumber  String      @unique
+    email        String      @unique
+    passwordHash String
+    createdAt    DateTime    @default(now())
+    updateAt     DateTime    @updatedAt
+    detail       UserDetail?
+}
+
+model UserDetail {
+    id        String   @id @default(uuid(7)) @db.Uuid
+    userId    String   @unique @db.Uuid
+    name      String
+    address   String
+    latitude  Decimal?
+    longitude Decimal?
+    user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+}
