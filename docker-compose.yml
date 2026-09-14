@@ -9,16 +9,15 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql
+      - postgres_data:/var/lib/postgresql/
 
-  minOI:
+  minIo:
     image: quay.io/minio/minio
     container_name: mayas-minio
-    restart: unless-stopped
-    command: server --console-address ":9001"
+    command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: maya
-      MINIO_ROOT_PASSWORD: pass123
+      MINIO_ROOT_PASSWORD: pass123456
     ports:
       - "9000:9000"
       - "9001:9001"
