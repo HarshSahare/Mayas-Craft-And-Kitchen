@@ -23,6 +23,26 @@ services:
       - "9001:9001"
     volumes:
       - minio_data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  minio-init:
+    image: quay.io/minio/minio
+    depends_on:
+      minIo:
+        condition: service_healthy
+    entrypoint: /bin/sh
+    command:
+      - -c
+      - |
+        /usr/bin/mc alias set local http://minIo:9000 maya pass123456 &&
+        /usr/bin/mc mb --ignore-existing local/mayas-kitchen &&
+        /usr/bin/mc anonymous set download local/mayas-kitchen/product
+
 volumes:
   postgres_data:
   minio_data:

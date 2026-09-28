@@ -1,6 +1,9 @@
 import express from "express";
 import { env } from "./config/env";
 import cors from "cors";
+import productRoutes from "./modules/product/product.routes";
+import uploadRoutes from "./modules/upload/upload.routes";
+import { errorMiddleware } from "./middleware/error.middleware";
 
 const app = express();
 
@@ -18,8 +21,14 @@ app.get("/", (_req, res) => {
   });
 });
 
+app.use("/api/product", productRoutes);
+
+app.use("/api/upload", uploadRoutes);
+
 app.listen(env.PORT, () => {
   console.log(`Server running on http://localhost:${env.PORT}`);
 });
+
+app.use(errorMiddleware);
 
 export default app;

@@ -1,0 +1,276 @@
+import { ProductRepository } from "./product.repository";
+import { ApiError } from "../../utils/apiError";
+import { productEntityToDto } from "./product.mapper";
+import {
+  ProductBasicData,
+  ProductCategoriesRelationData,
+  ProductDeliveryInfoData,
+  ProductDetailData,
+  ProductHighlightData,
+  ProductImageData,
+  ProductOptionData,
+  ProductOptionValueData,
+} from "./product.types";
+
+export class ProductService {
+  constructor(private repository: ProductRepository) {}
+
+  private async productExist(id: string): Promise<boolean> {
+    const product_id = await this.repository.productExist(id);
+    if (!product_id) return false;
+    return true;
+  }
+
+  private async checkProductExist(productId: string) {
+    if (!(await this.productExist(productId)))
+      throw new ApiError("Product Not found", "Product Not Found", 404);
+  }
+
+  async getProductById(id: string) {
+    const product = await this.repository.getProductById(id);
+    if (!product)
+      throw new ApiError("PRODUCT_NOT_FOUND", "Product Not Found", 404);
+
+    return productEntityToDto(product);
+  }
+
+  async createProduct(data: ProductBasicData): Promise<{ id: string }> {
+    const product_id = await this.repository.createProduct(data);
+    return product_id;
+  }
+
+  async updateProduct(productId: string, data: ProductBasicData) {
+    await this.checkProductExist(productId);
+    const product_id = await this.repository.updateProduct(productId, data);
+    return product_id;
+  }
+
+  async deleteProduct(productId: string) {
+    await this.checkProductExist(productId);
+    return await this.repository.deleteProduct(productId);
+  }
+
+  validateImagesData(data: ProductImageData) {
+    const displayOrder = new Set();
+    const storageKey = new Set();
+
+    data.images.forEach((i) => {
+      if (displayOrder.has(i.displayOrder))
+        throw new ApiError(
+          "REPEATED_DISPLAY_ORDER",
+          "Repeated Display Order is not allowed",
+          409,
+        );
+
+      if (storageKey.has(i.storageKey))
+        throw new ApiError(
+          "REPEATED_STORAGE_KEY_ORDER",
+          "Repeated Images is not allowed",
+          409,
+        );
+
+      displayOrder.add(i.displayOrder);
+      storageKey.add(i.storageKey);
+    });
+  }
+
+  async createImages(productId: string, data: ProductImageData) {
+    await this.checkProductExist(productId);
+    this.validateImagesData(data);
+    return await this.repository.createImages(productId, data);
+  }
+
+  async updateImages(productId: string, data: ProductImageData) {
+    this.checkProductExist(productId);
+    this.validateImagesData(data);
+    return await this.repository.updateImages(productId, data);
+  }
+
+  async deleteImages(productId: string) {
+    return await this.repository.deleteImages(productId);
+  }
+
+  validateHighlights(data: ProductHighlightData) {
+    const displayOrder = new Set();
+    const item = new Set();
+
+    data.highlights.forEach((h) => {
+      if (displayOrder.has(h.displayOrder))
+        throw new ApiError(
+          "REPEATED_DISPLAY_ORDER",
+          "Repeated Display Order is not allowed",
+          409,
+        );
+
+      const highlightKey = `${h.label}:${h.value}`;
+      if (item.has(highlightKey))
+        throw new ApiError(
+          "REPEATED_HIGHLIGHT",
+          "Repeated highlight is not allowed",
+          409,
+        );
+
+      displayOrder.add(h.displayOrder);
+      item.add(highlightKey);
+    });
+  }
+
+  async createHighlights(productId: string, data: ProductHighlightData) {
+    await this.checkProductExist(productId);
+    this.validateHighlights(data);
+    return await this.repository.createHighlights(productId, data);
+  }
+
+  async updateHighlights(productId: string, data: ProductHighlightData) {
+    await this.checkProductExist(productId);
+    this.validateHighlights(data);
+    return await this.repository.updateHighlights(productId, data);
+  }
+
+  async deleteHighlights(productId: string) {
+    await this.checkProductExist(productId);
+    return this.repository.deleteHighlights(productId);
+  }
+
+  validateOptionValuesData(data: ProductOptionValueData[]) {
+    const optionValuesOrder = new Set();
+
+    data.forEach((v) => {
+      if (optionValuesOrder.has(v.displayOrder))
+        throw new ApiError(
+          "REPEATED_DISPLAY_ORDER",
+          "Repeated Display Order on option values are not allowed",
+          409,
+        );
+
+      optionValuesOrder.add(v.displayOrder);
+    });
+  }
+
+  validateOptionsData(data: ProductOptionData) {
+    const displayOrder = new Set();
+
+    data.options.forEach((o) => {
+      if (displayOrder.has(o.displayOrder))
+        throw new ApiError(
+          "REPEATED_DISPLAY_ORDER",
+          "Repeated Display Order on options are not allowed",
+          409,
+        );
+
+      this.validateOptionValuesData(o.values);
+      displayOrder.add(o.displayOrder);
+    });
+  }
+
+  async createOptions(productId: string, data: ProductOptionData) {
+    await this.checkProductExist(productId);
+    this.validateOptionsData(data);
+    return await this.repository.createOptions(productId, data);
+  }
+
+  async updateOptions(productId: string, data: ProductOptionData) {
+    await this.checkProductExist(productId);
+    this.validateOptionsData(data);
+    return await this.repository.updateOptions(productId, data);
+  }
+
+  async deleteOptions(productId: string) {
+    await this.checkProductExist(productId);
+    return this.repository.deleteOptions(productId);
+  }
+
+  validateDetailsData(data: ProductDetailData) {
+    const displayOrder = new Set();
+
+    data.details.forEach((d) => {
+      if (displayOrder.has(d.displayOrder))
+        throw new ApiError(
+          "REPEATED_DISPLAY_ORDER",
+          "Repeated Display Order is not allowed",
+          409,
+        );
+
+      displayOrder.add(d.displayOrder);
+    });
+  }
+
+  async createDetails(productId: string, data: ProductDetailData) {
+    await this.checkProductExist(productId);
+    this.validateDetailsData(data);
+    return await this.repository.createDetails(productId, data);
+  }
+
+  async updateDetails(productId: string, data: ProductDetailData) {
+    await this.checkProductExist(productId);
+    this.validateDetailsData(data);
+    return await this.repository.updateDetails(productId, data);
+  }
+
+  async deleteDetails(productId: string) {
+    await this.checkProductExist(productId);
+    return await this.repository.deleteDetails(productId);
+  }
+
+  async createDeliveryInfo(productId: string, data: ProductDeliveryInfoData) {
+    await this.checkProductExist(productId);
+    return await this.repository.createDeliveryInfo(productId, data);
+  }
+
+  async updateDeliveryInfo(productId: string, data: ProductDeliveryInfoData) {
+    await this.checkProductExist(productId);
+    return await this.repository.updateDeliveryInfo(productId, data);
+  }
+
+  async deleteDeliveryInfo(productId: string) {
+    await this.checkProductExist(productId);
+    return await this.repository.deleteDeliveryInfo(productId);
+  }
+
+  async categoriesExist(data: string[]) {
+    const categoriesId = await this.repository.categoriesExist(data);
+    return data.length === categoriesId.length;
+  }
+
+  validateCategoriesData(data: ProductCategoriesRelationData) {
+    const ids = new Set();
+
+    data.categoryIds.forEach((i) => {
+      if (ids.has(i))
+        throw new ApiError(
+          "REPEATED_CATEGORY_IDS",
+          "Repeated category ids",
+          409,
+        );
+
+      ids.add(i);
+    });
+  }
+
+  async checkCategoriesExist(data: string[]) {
+    if (!(await this.categoriesExist(data)))
+      throw new ApiError("CATEGORY_NOT_FOUND", "Category not found", 404);
+  }
+
+  async addCategories(productId: string, data: ProductCategoriesRelationData) {
+    await this.checkProductExist(productId);
+    this.validateCategoriesData(data);
+    await this.checkCategoriesExist(data.categoryIds);
+    return await this.repository.addCategories(productId, data);
+  }
+
+  async updateCategories(
+    productId: string,
+    data: ProductCategoriesRelationData,
+  ) {
+    await this.checkProductExist(productId);
+    this.validateCategoriesData(data);
+    await this.checkCategoriesExist(data.categoryIds);
+    return await this.repository.updateCategories(productId, data);
+  }
+
+  async deleteCategories(productId: string) {
+    await this.checkProductExist(productId);
+    return await this.repository.deleteCategories(productId);
+  }
+}
