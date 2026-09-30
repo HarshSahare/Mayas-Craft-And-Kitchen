@@ -387,7 +387,8 @@ export class ProductRepository {
     data: ProductCategoriesRelationData,
   ) {
     return this.prisma.$transaction(async (tx) => {
-      await tx.categoryItem.deleteMany({
+      await tx.categoryItem.updateMany({
+        data: { deletedAt: new Date().toISOString() },
         where: {
           productId,
         },
@@ -404,7 +405,8 @@ export class ProductRepository {
   }
 
   async deleteCategories(productId: string) {
-    return await this.prisma.categoryItem.deleteMany({
+    return await this.prisma.categoryItem.updateMany({
+      data: { deletedAt: new Date().toISOString() },
       where: { productId: productId },
     });
   }
