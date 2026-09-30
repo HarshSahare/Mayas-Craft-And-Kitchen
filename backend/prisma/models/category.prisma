@@ -10,7 +10,6 @@ model Category {
     deletedAt DateTime?
     createdBy String         @db.Uuid
     updatedBy String?        @db.Uuid
-
     @@index([parentId])
 }
 
@@ -25,6 +24,7 @@ model CategoryItem {
 
     @@id([categoryId, productId])
     @@index([productId])
+    @@index([categoryId, createdAt, productId])
 }
 
 model DeliveryRecipient {

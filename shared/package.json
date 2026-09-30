@@ -16,6 +16,10 @@
     "./modules/upload": {
       "types": "./dist/modules/upload/index.d.ts",
       "default": "./dist/modules/upload/index.js"
+    },
+    "./modules/category": {
+      "types": "./dist/modules/category/index.d.ts",
+      "default": "./dist/modules/category/index.js"
     }
   },
   "private": "true",

@@ -1,6 +1,62 @@
-import bcrypt from "bcryptjs";
-import {prisma} from "../infrastructure/database/prisma";
 import { ProductStatus } from "../generated/prisma/enums";
+import { prisma } from "../infrastructure/database/prisma";
+import bcrypt from "bcryptjs";
+
+const productNames = [
+  "Belgian Chocolate Cake",
+  "Chocolate Truffle Cake",
+  "White Chocolate Cranberry Cake",
+  "White Oreo Crunch Cake",
+  "Strawberry Cake",
+  "Red Velvet Cake",
+  "Butterscotch Cake",
+  "Black Forest Cake",
+  "Pineapple Cake",
+  "Mango Cake",
+  "Belgian Chocolate Box",
+  "Dark Chocolate Box",
+  "Milk Chocolate Box",
+  "Hazelnut Chocolate Box",
+  "Rose Modak",
+  "Kaju Katli",
+  "Motichoor Ladoo",
+  "Besan Ladoo",
+  "Pista Barfi",
+  "Coconut Barfi",
+  "Chocolate Gift Hamper",
+  "Premium Gift Box",
+  "Handmade Gift Box",
+  "Decorative Gift Box",
+  "Floral Gift Box",
+  "Wooden Decor Set",
+  "Handmade Candle",
+  "Resin Art Piece",
+  "Wall Hanging",
+  "Decorative Tray",
+];
+
+function randomInt(min: number, max: number) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function randomElement<T>(array: T[]): T {
+  if (array.length === 0) {
+    throw new Error("Cannot select from an empty array");
+  }
+
+  return array[randomInt(0, array.length - 1)]!;
+}
+
+function shuffle<T>(array: T[]) {
+  return [...array].sort(() => Math.random() - 0.5);
+}
+
+function randomDate() {
+  const start = new Date("2026-08-01T00:00:00Z").getTime();
+  const end = new Date("2026-09-28T23:59:59Z").getTime();
+
+  return new Date(randomInt(start, end));
+}
 
 async function main() {
   console.log("🌱 Starting seeding user...");
@@ -27,7 +83,7 @@ async function main() {
     },
   });
 
-  const customer = await prisma.user.upsert({
+  await prisma.user.upsert({
     where: {
       phoneNumber: "8888888888",
     },
@@ -48,350 +104,166 @@ async function main() {
     },
   });
 
+  const createdBy = admin.id;
+
   // --------------------------------------------------
   // CATEGORIES
   // --------------------------------------------------
 
+  const kitchen = await prisma.category.create({
+    data: {
+      name: "Kitchen",
+      createdBy,
+    },
+  });
+
+  const craft = await prisma.category.create({
+    data: {
+      name: "Craft",
+      createdBy,
+    },
+  });
+
   const cakes = await prisma.category.create({
     data: {
       name: "Cakes",
-      createdBy: admin.id,
+      parentId: kitchen.id,
+      createdBy,
     },
   });
 
   const chocolates = await prisma.category.create({
     data: {
       name: "Chocolates",
-      createdBy: admin.id,
+      parentId: kitchen.id,
+      createdBy,
     },
   });
 
-  const sweets = await prisma.category.create({
+  const traditionalSweets = await prisma.category.create({
     data: {
       name: "Traditional Sweets",
-      createdBy: admin.id,
+      parentId: kitchen.id,
+      createdBy,
     },
   });
 
-  const giftBoxes = await prisma.category.create({
+  const chocolateCakes = await prisma.category.create({
     data: {
-      name: "Gift Boxes",
-      createdBy: admin.id,
-    },
-  });
-
-  // Child categories
-  const birthdayCakes = await prisma.category.create({
-    data: {
-      name: "Birthday Cakes",
+      name: "Chocolate Cakes",
       parentId: cakes.id,
-      createdBy: admin.id,
+      createdBy,
     },
   });
 
-  const premiumChocolates = await prisma.category.create({
+  const fruitCakes = await prisma.category.create({
     data: {
-      name: "Premium Chocolates",
-      parentId: chocolates.id,
-      createdBy: admin.id,
+      name: "Fruit Cakes",
+      parentId: cakes.id,
+      createdBy,
     },
   });
+
+  const homeDecor = await prisma.category.create({
+    data: {
+      name: "Home Decor",
+      parentId: craft.id,
+      createdBy,
+    },
+  });
+
+  const giftItems = await prisma.category.create({
+    data: {
+      name: "Gift Items",
+      parentId: craft.id,
+      createdBy,
+    },
+  });
+
+  await prisma.category.create({
+    data: {
+      name: "Empty Test Category",
+      parentId: craft.id,
+      createdBy,
+    },
+  });
+
+  const categories = [
+    kitchen,
+    craft,
+    cakes,
+    chocolates,
+    traditionalSweets,
+    chocolateCakes,
+    fruitCakes,
+    homeDecor,
+    giftItems,
+  ];
 
   // --------------------------------------------------
   // PRODUCTS
   // --------------------------------------------------
 
-  const chocolateCake = await prisma.product.create({
-    data: {
-      title: "Belgian Chocolate Cake",
-      description:
-        "A rich and moist chocolate cake made with premium Belgian chocolate.",
-      price: 89900,
-      status: ProductStatus.ACTIVE,
+  const products = [];
 
-      createdBy: admin.id,
+  for (let i = 0; i < 100; i++) {
+    const baseName = randomElement(productNames);
 
-      deliveryInfo: {
-        create: {
-          title: "Freshly prepared",
-          description:
-            "Prepared fresh and delivered carefully to preserve quality.",
-        },
+    const product = await prisma.product.create({
+      data: {
+        title: `${baseName} ${i + 1}`,
+        description: `Test product ${i + 1} for API testing.`,
+        price: randomInt(399, 1999) * 100,
+        status: ProductStatus.ACTIVE,
+        createdBy,
       },
+    });
 
-      highlights: {
-        create: [
-          {
-            label: "Weight",
-            value: "1 kg",
-            displayOrder: 1,
-          },
-          {
-            label: "Serves",
-            value: "8–10 people",
-            displayOrder: 2,
-          },
-          {
-            label: "Egg",
-            value: "Contains egg",
-            displayOrder: 3,
-          },
-        ],
+    products.push(product);
+  }
+
+  // --------------------------------------------------
+  // RANDOM CATEGORY ASSIGNMENT
+  // --------------------------------------------------
+
+  for (const category of categories) {
+    // Random number between 1 and 20
+    const numberOfProducts = randomInt(1, 20);
+
+    const selectedProducts = shuffle(products).slice(0, numberOfProducts);
+
+    await prisma.categoryItem.createMany({
+      data: selectedProducts.map((product) => ({
+        categoryId: category.id,
+        productId: product.id,
+        createdBy,
+        createdAt: randomDate(),
+      })),
+      skipDuplicates: true,
+    });
+  }
+
+  // --------------------------------------------------
+  // OUTPUT
+  // --------------------------------------------------
+
+  console.log("\n========== TEST DATA ==========\n");
+
+  console.log(`Created ${products.length} products.`);
+
+  for (const category of categories) {
+    const count = await prisma.categoryItem.count({
+      where: {
+        categoryId: category.id,
       },
+    });
 
-      details: {
-        create: [
-          {
-            text: "Made with premium Belgian chocolate.",
-            displayOrder: 1,
-          },
-          {
-            text: "Best consumed within 2 days.",
-            displayOrder: 2,
-          },
-        ],
-      },
+    console.log(`${category.name}: ${count} products`);
+  }
 
-      options: {
-        create: [
-          {
-            label: "Size",
-            displayOrder: 1,
-            values: {
-              create: [
-                {
-                  text: "500 g",
-                  priceDelta: -30000,
-                  displayOrder: 1,
-                },
-                {
-                  text: "1 kg",
-                  priceDelta: 0,
-                  displayOrder: 2,
-                },
-                {
-                  text: "2 kg",
-                  priceDelta: 70000,
-                  displayOrder: 3,
-                },
-              ],
-            },
-          },
-        ],
-      },
+  console.log(`Empty Test Category: 0 products`);
 
-      categories: {
-        create: [
-          {
-            categoryId: birthdayCakes.id,
-            createdBy: admin.id,
-          },
-          {
-            categoryId: cakes.id,
-            createdBy: admin.id,
-          },
-        ],
-      },
-    },
-  });
-
-  const whiteChocolate = await prisma.product.create({
-    data: {
-      title: "White Chocolate Cranberry",
-      description:
-        "Creamy white chocolate combined with sweet cranberries for a balanced flavour.",
-      price: 49900,
-      status: ProductStatus.ACTIVE,
-
-      createdBy: admin.id,
-
-      deliveryInfo: {
-        create: {
-          title: "Carefully packed",
-          description:
-            "Packed securely to protect the chocolates during delivery.",
-        },
-      },
-
-      highlights: {
-        create: [
-          {
-            label: "Weight",
-            value: "250 g",
-            displayOrder: 1,
-          },
-          {
-            label: "Chocolate",
-            value: "White Chocolate",
-            displayOrder: 2,
-          },
-        ],
-      },
-
-      details: {
-        create: [
-          {
-            text: "Creamy white chocolate with cranberry pieces.",
-            displayOrder: 1,
-          },
-          {
-            text: "Store in a cool and dry place.",
-            displayOrder: 2,
-          },
-        ],
-      },
-
-      categories: {
-        create: [
-          {
-            categoryId: premiumChocolates.id,
-            createdBy: admin.id,
-          },
-          {
-            categoryId: chocolates.id,
-            createdBy: admin.id,
-          },
-        ],
-      },
-    },
-  });
-
-  const roseModak = await prisma.product.create({
-    data: {
-      title: "Rose Modak",
-      description:
-        "Traditional modak infused with a delicate rose flavour.",
-      price: 39900,
-      status: ProductStatus.ACTIVE,
-
-      createdBy: admin.id,
-
-      deliveryInfo: {
-        create: {
-          title: "Made fresh",
-          description:
-            "Freshly prepared and packed carefully before delivery.",
-        },
-      },
-
-      highlights: {
-        create: [
-          {
-            label: "Quantity",
-            value: "6 pieces",
-            displayOrder: 1,
-          },
-          {
-            label: "Type",
-            value: "Traditional Sweet",
-            displayOrder: 2,
-          },
-        ],
-      },
-
-      details: {
-        create: [
-          {
-            text: "Soft and aromatic rose-flavoured modaks.",
-            displayOrder: 1,
-          },
-        ],
-      },
-
-      categories: {
-        create: [
-          {
-            categoryId: sweets.id,
-            createdBy: admin.id,
-          },
-        ],
-      },
-    },
-  });
-
-  const chocolateGiftBox = await prisma.product.create({
-    data: {
-      title: "Premium Chocolate Gift Box",
-      description:
-        "A curated assortment of handcrafted chocolates suitable for gifting.",
-      price: 129900,
-      status: ProductStatus.ACTIVE,
-
-      createdBy: admin.id,
-
-      deliveryInfo: {
-        create: {
-          title: "Gift-ready packaging",
-          description:
-            "Packed in premium gift packaging and protected for delivery.",
-        },
-      },
-
-      highlights: {
-        create: [
-          {
-            label: "Pieces",
-            value: "16 pieces",
-            displayOrder: 1,
-          },
-          {
-            label: "Packaging",
-            value: "Gift Box",
-            displayOrder: 2,
-          },
-        ],
-      },
-
-      details: {
-        create: [
-          {
-            text: "A selection of handcrafted chocolates.",
-            displayOrder: 1,
-          },
-          {
-            text: "Ideal for birthdays and special occasions.",
-            displayOrder: 2,
-          },
-        ],
-      },
-
-      categories: {
-        create: [
-          {
-            categoryId: giftBoxes.id,
-            createdBy: admin.id,
-          },
-          {
-            categoryId: chocolates.id,
-            createdBy: admin.id,
-          },
-        ],
-      },
-    },
-  });
-
-  console.log("✅ Seed completed");
-
-  console.log({
-    users: {
-      admin: admin.id,
-      customer: customer.id,
-    },
-    categories: {
-      cakes: cakes.id,
-      chocolates: chocolates.id,
-      sweets: sweets.id,
-      giftBoxes: giftBoxes.id,
-      birthdayCakes: birthdayCakes.id,
-      premiumChocolates: premiumChocolates.id,
-    },
-    products: {
-      chocolateCake: chocolateCake.id,
-      whiteChocolate: whiteChocolate.id,
-      roseModak: roseModak.id,
-      chocolateGiftBox: chocolateGiftBox.id,
-    },
-  });
+  console.log("\n================================\n");
 }
 
 main()
