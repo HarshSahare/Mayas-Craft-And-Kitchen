@@ -1,13 +1,11 @@
 import { randomUUID } from "crypto";
 import { StorageService } from "../../infrastructure/storage/storage.service";
-import { UploadRepository } from "./upload.repository";
 import { uploadImageData } from "./upload.types";
 import { ApiError } from "../../utils/apiError";
 import { ImageType } from "shared/modules/upload";
 
 export class UploadService {
   constructor(
-    private repository: UploadRepository,
     private storageService: StorageService,
   ) {}
 
