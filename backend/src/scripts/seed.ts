@@ -150,12 +150,18 @@ async function main() {
   const products = [];
   for (let i = 0; i < 100; i++) {
     const baseName = randomElement(productNames);
+    const statusRandom = Math.random();
     const product = await prisma.product.create({
       data: {
         title: `${baseName} ${i + 1}`,
         description: `test product ${i + 1} for api testing.`,
         price: randomInt(399, 1999) * 100,
-        status: ProductStatus.ACTIVE,
+        status:
+          statusRandom < 0.8
+            ? ProductStatus.ACTIVE
+            : statusRandom < 0.9
+              ? ProductStatus.DRAFT
+              : ProductStatus.HIDDEN,
         createdBy,
       },
     });
