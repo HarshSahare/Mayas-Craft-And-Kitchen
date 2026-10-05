@@ -1,5 +1,5 @@
 model StorageObject {
     id         String   @id @default(uuid(7)) @db.Uuid
     storageKey String   @unique
-    createAt   DateTime @default(now())
+    createdAt  DateTime @default(now())
 }
