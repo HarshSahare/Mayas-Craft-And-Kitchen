@@ -30,139 +30,133 @@ export class ProductController {
   updateProduct = async (req: Request, res: Response) => {
     const { id } = productIdParamDto.parse(req.params);
     const parameter = ProductBasicDataDto.parse(req.body);
-    const productId = await this.service.updateProduct(id, parameter);
-    res.status(200).json(successResponse("Successfully Updated", productId));
+    await this.service.updateProduct(id, parameter);
+    res.status(200).json(successResponse("Successfully Updated", null));
   };
 
   deleteProduct = async (req: Request, res: Response) => {
     const { id } = productIdParamDto.parse(req.params);
-    res
-      .status(200)
-      .json(
-        successResponse(
-          "Successfully Deleted",
-          await this.service.deleteProduct(id),
-        ),
-      );
+    await this.service.deleteProduct(id);
+    res.status(200).json(successResponse("Successfully Deleted", null));
   };
 
   createImages = async (req: Request, res: Response) => {
     const { id } = productIdParamDto.parse(req.params);
     const parameter = ProductImagesDataDto.parse(req.body);
-    const result = await this.service.createImages(id, parameter);
-    res.status(201).json(successResponse("Successfully Created", result));
+    await this.service.createImages(id, parameter);
+    res.status(201).json(successResponse("Successfully Created", null));
   };
 
   updateImages = async (req: Request, res: Response) => {
     const { id } = productIdParamDto.parse(req.params);
     const parameter = ProductImagesDataDto.parse(req.body);
-    const result = await this.service.updateImages(id, parameter);
-    res.status(200).json(successResponse("Successfully updated", result));
+    await this.service.updateImages(id, parameter);
+    res.status(200).json(successResponse("Successfully updated", null));
   };
 
   deleteImages = async (req: Request, res: Response) => {
     const { id } = productIdParamDto.parse(req.params);
-    const result = await this.service.deleteImages(id);
-    res.status(200).json(successResponse("Successfully Deleted", result));
+    await this.service.deleteImages(id);
+    res.status(200).json(successResponse("Successfully Deleted", null));
   };
 
   createHighlights = async (req: Request, res: Response) => {
     const { id } = productIdParamDto.parse(req.params);
     const parameter = ProductHighLightsDataDto.parse(req.body);
-    const result = await this.service.createHighlights(id, parameter);
-    res.status(201).json(successResponse("Successfully Created", result));
+    await this.service.createHighlights(id, parameter);
+    res.status(201).json(successResponse("Successfully Created", null));
   };
 
   updateHighlights = async (req: Request, res: Response) => {
     const { id } = productIdParamDto.parse(req.params);
     const parameter = ProductHighLightsDataDto.parse(req.body);
-    const result = await this.service.updateHighlights(id, parameter);
-    res.status(200).json(successResponse("Successfully Updated", result));
+    await this.service.updateHighlights(id, parameter);
+    res.status(200).json(successResponse("Successfully Updated", null));
   };
 
   deleteHighlights = async (req: Request, res: Response) => {
     const { id } = productIdParamDto.parse(req.params);
-    const result = await this.service.deleteHighlights(id);
-    res.status(200).json(successResponse("Successfully Deleted", result));
+    await this.service.deleteHighlights(id);
+    res.status(200).json(successResponse("Successfully Deleted", null));
   };
 
   createOptions = async (req: Request, res: Response) => {
     const { id } = productIdParamDto.parse(req.params);
     const parameter = ProductOptionsDataDto.parse(req.body);
-    const result = await this.service.createOptions(id, parameter);
-    res.status(201).json(successResponse("Successfully Created", result));
+    await this.service.createOptions(id, parameter);
+    res.status(201).json(successResponse("Successfully Created", null));
   };
 
   updateOptions = async (req: Request, res: Response) => {
     const { id } = productIdParamDto.parse(req.params);
     const parameter = ProductOptionsDataDto.parse(req.body);
-    const result = await this.service.updateOptions(id, parameter);
-    res.status(200).json(successResponse("Successfully Updated", result));
+    await this.service.updateOptions(id, parameter);
+    res.status(200).json(successResponse("Successfully Updated", null));
   };
 
   deleteOptions = async (req: Request, res: Response) => {
     const { id } = productIdParamDto.parse(req.params);
-    const result = await this.service.deleteOptions(id);
-    res.status(200).json(successResponse("Successfully Deleted", result));
+    await this.service.deleteOptions(id);
+    res.status(200).json(successResponse("Successfully Deleted", null));
   };
 
   createDetails = async (req: Request, res: Response) => {
     const { id } = productIdParamDto.parse(req.params);
     const parameter = ProductDetailsDataDto.parse(req.body);
-    const result = await this.service.createDetails(id, parameter);
-    res.status(201).json(successResponse("Successfully Created", result));
+    await this.service.createDetails(id, parameter);
+    res.status(201).json(successResponse("Successfully Created", null));
   };
 
   updateDetails = async (req: Request, res: Response) => {
     const { id } = productIdParamDto.parse(req.params);
     const parameter = ProductDetailsDataDto.parse(req.body);
-    const result = await this.service.updateDetails(id, parameter);
-    res.status(200).json(successResponse("Successfully Updated", result));
+    await this.service.updateDetails(id, parameter);
+    res.status(200).json(successResponse("Successfully Updated", null));
   };
 
   deleteDetails = async (req: Request, res: Response) => {
     const { id } = productIdParamDto.parse(req.params);
-    const result = await this.service.deleteDetails(id);
-    res.status(200).json(successResponse("Successfully Deleted", result));
+    await this.service.deleteDetails(id);
+    res.status(200).json(successResponse("Successfully Deleted", null));
   };
 
   createDeliveryInfo = async (req: Request, res: Response) => {
     const { id } = productIdParamDto.parse(req.params);
     const parameter = ProductDeliveryInfoDataDto.parse(req.body);
-    const result = await this.service.createDeliveryInfo(id, parameter);
-    res.status(201).json(successResponse("Successfully created", result));
+    await this.service.createDeliveryInfo(id, parameter);
+    res.status(201).json(successResponse("Successfully created", null));
   };
 
   updateDeliveryInfo = async (req: Request, res: Response) => {
     const { id } = productIdParamDto.parse(req.params);
     const parameter = ProductDeliveryInfoDataDto.parse(req.body);
-    const result = await this.service.updateDeliveryInfo(id, parameter);
-    res.status(200).json(successResponse("Successfully Updated", result));
+    await this.service.updateDeliveryInfo(id, parameter);
+    res.status(200).json(successResponse("Successfully Updated", null));
   };
 
   deleteDeliveryInfo = async (req: Request, res: Response) => {
     const { id } = productIdParamDto.parse(req.params);
-    const result = await this.service.deleteDeliveryInfo(id);
-    res.status(200).json(successResponse("Successfully Deleted", result));
+    await this.service.deleteDeliveryInfo(id);
+    res.status(200).json(successResponse("Successfully Deleted", null));
   };
 
   addCategory = async (req: Request, res: Response) => {
     const { id } = productIdParamDto.parse(req.params);
     const parameter = ProductCategoryRelationDataDto.parse(req.body);
-    const result = await this.service.addCategories(id, parameter);
-    res.status(201).json(successResponse("Successfully Created", result));
+    await this.service.addCategories(id, parameter);
+    res.status(201).json(successResponse("Successfully Created", null));
   };
 
   updateCategory = async (req: Request, res: Response) => {
     const { id } = productIdParamDto.parse(req.params);
     const parameter = ProductCategoryRelationDataDto.parse(req.body);
-    const result = await this.service.updateCategories(id, parameter);
-    res.status(200).json(successResponse("Successfully Updated", result));
+    await this.service.updateCategories(id, parameter);
+    res.status(200).json(successResponse("Successfully Updated", null));
   };
 
   deleteCategory = async (req: Request, res: Response) => {
     const { id } = productIdParamDto.parse(req.params);
-    const result = await this.service.deleteCategories(id);
-    res.status(200).json(successResponse("Successfully Deleted", result));
+    await this.service.deleteCategories(id);
+    res.status(200).json(successResponse("Successfully Deleted", null));
   };
 }
