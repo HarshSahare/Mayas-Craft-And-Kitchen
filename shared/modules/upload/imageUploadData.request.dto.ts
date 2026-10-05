@@ -6,7 +6,7 @@ export enum ImageType {
   WEBP = "image/webp",
 }
 
-export const imageUploadDataDto = z.object({
+export const ImageUploadDataRequestDto = z.object({
   productId: z.uuidv7(),
   images: z
     .array(
@@ -17,3 +17,7 @@ export const imageUploadDataDto = z.object({
     )
     .min(1),
 });
+
+export type ImageUploadDataRequestType = z.infer<
+  typeof ImageUploadDataRequestDto
+>;

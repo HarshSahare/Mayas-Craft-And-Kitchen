@@ -36,6 +36,7 @@
     "pg": "^8.23.0",
     "prisma": "^7.10.0",
     "shared": "file:../shared",
+    "uuid": "^14.0.2",
     "zod": "^4.6.2"
   },
   "allowScripts": {
