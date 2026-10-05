@@ -4,7 +4,7 @@ export class CleanupRepository {
   constructor(private prisma: PrismaClient) {}
 
   async deleteProductImages(storageKeys: string[]) {
-    return await this.prisma.productImage.deleteMany({
+    return this.prisma.productImage.deleteMany({
       where: {
         storageKey: {
           in: storageKeys,
@@ -14,7 +14,7 @@ export class CleanupRepository {
   }
 
   async getDeletedProductImages(cutOffDate: Date) {
-    return await this.prisma.productImage.findMany({
+    return this.prisma.productImage.findMany({
       where: {
         deletedAt: {
           not: null,

@@ -14,7 +14,7 @@ export class ProductRepository {
   constructor(private prisma: PrismaClient) {}
 
   async getProductById(productId: string) {
-    return await this.prisma.product.findUnique({
+    return this.prisma.product.findUnique({
       where: {
         id: productId,
         deletedAt: null,
@@ -69,7 +69,7 @@ export class ProductRepository {
   }
 
   async createProduct(product: ProductBasicData) {
-    return await this.prisma.product.create({
+    return this.prisma.product.create({
       data: {
         status: product.status,
         title: product.title,
@@ -111,7 +111,7 @@ export class ProductRepository {
   }
 
   async createImages(productId: string, data: ProductImageData) {
-    return await this.prisma.productImage.createMany({
+    return this.prisma.productImage.createMany({
       data: data.images.map((i) => ({
         storageKey: i.storageKey,
         displayOrder: i.displayOrder,
@@ -153,7 +153,7 @@ export class ProductRepository {
   }
 
   async productExist(productId: string) {
-    return await this.prisma.product.findFirst({
+    return this.prisma.product.findFirst({
       where: {
         id: productId,
         deletedAt: null,
@@ -191,7 +191,7 @@ export class ProductRepository {
   }
 
   async deleteHighlights(productId: string) {
-    return await this.prisma.productHighlight.deleteMany({
+    return this.prisma.productHighlight.deleteMany({
       where: { productId: productId },
     });
   }
@@ -327,7 +327,7 @@ export class ProductRepository {
   }
 
   async deleteDetails(productId: string) {
-    return await this.prisma.productDetail.deleteMany({
+    return this.prisma.productDetail.deleteMany({
       where: { productId: productId },
     });
   }
@@ -343,7 +343,7 @@ export class ProductRepository {
   }
 
   async updateDeliveryInfo(productId: string, data: ProductDeliveryInfoData) {
-    return await this.prisma.productDeliveryInfo.update({
+    return this.prisma.productDeliveryInfo.update({
       data: {
         title: data.title,
         description: data.description,
@@ -353,7 +353,7 @@ export class ProductRepository {
   }
 
   async deleteDeliveryInfo(productId: string) {
-    return await this.prisma.productDeliveryInfo.deleteMany({
+    return this.prisma.productDeliveryInfo.deleteMany({
       where: { productId: productId },
     });
   }
@@ -373,7 +373,7 @@ export class ProductRepository {
   }
 
   async addCategories(productId: string, data: ProductCategoriesRelationData) {
-    return await this.prisma.categoryItem.createMany({
+    return this.prisma.categoryItem.createMany({
       data: data.categoryIds.map((c) => ({
         categoryId: c,
         productId: productId,
@@ -405,7 +405,7 @@ export class ProductRepository {
   }
 
   async deleteCategories(productId: string) {
-    return await this.prisma.categoryItem.updateMany({
+    return this.prisma.categoryItem.updateMany({
       data: { deletedAt: new Date().toISOString() },
       where: { productId: productId },
     });

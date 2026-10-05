@@ -5,7 +5,7 @@ export class CategoryRepository {
   constructor(private prisma: PrismaClient) {}
 
   async createCategory(name: string, createdBy: string, parentId: string) {
-    return await this.prisma.category.create({
+    return this.prisma.category.create({
       data: {
         name,
         parentId,
@@ -43,7 +43,7 @@ export class CategoryRepository {
   }
 
   async deleteCategory(id: string) {
-    return await this.prisma.$transaction(async (tx) => {
+    return this.prisma.$transaction(async (tx) => {
       const time = new Date();
       await tx.category.update({
         data: {
@@ -67,7 +67,7 @@ export class CategoryRepository {
   }
 
   async getProducts(productId: string[]) {
-    return await this.prisma.product.findMany({
+    return this.prisma.product.findMany({
       where: {
         status: "ACTIVE",
         deletedAt: null,
@@ -83,7 +83,7 @@ export class CategoryRepository {
     productIds: string[],
     createdBy: string,
   ) {
-    return await this.prisma.categoryItem.createMany({
+    return this.prisma.categoryItem.createMany({
       data: productIds.map((productId) => ({
         productId,
         categoryId: id,
@@ -93,7 +93,7 @@ export class CategoryRepository {
   }
 
   async removeProductsFromCategory(categoryId: string, productIds: string[]) {
-    return await this.prisma.categoryItem.updateMany({
+    return this.prisma.categoryItem.updateMany({
       data: {
         deletedAt: new Date(),
       },
@@ -114,7 +114,7 @@ export class CategoryRepository {
     cursor: CategoryProductCursorType | null,
     productTitle?: string,
   ) {
-    return await this.prisma.categoryItem.findMany({
+    return this.prisma.categoryItem.findMany({
       where: {
         categoryId: id,
         deletedAt: null,
@@ -206,7 +206,7 @@ export class CategoryRepository {
   }
 
   async categoryExist(id: string) {
-    return await this.prisma.category.findUnique({
+    return this.prisma.category.findUnique({
       where: {
         id: id,
         deletedAt: null,
@@ -215,7 +215,7 @@ export class CategoryRepository {
   }
 
   async deleteCategoryAlongWithProducts(categoryId: string) {
-    return await this.prisma.$transaction(async (tx) => {
+    return this.prisma.$transaction(async (tx) => {
       const time = new Date();
       await tx.product.updateMany({
         data: { deletedAt: time },
@@ -251,7 +251,7 @@ export class CategoryRepository {
   }
 
   async getRootCategory() {
-    return await this.prisma.category.findMany({
+    return this.prisma.category.findMany({
       where: {
         deletedAt: null,
         parentId: null,
@@ -271,7 +271,7 @@ export class CategoryRepository {
     SearchedCategoryName?: string,
     categoryId?: string,
   ) {
-    return await this.prisma.category.findMany({
+    return this.prisma.category.findMany({
       where: {
         ...(categoryId && { parentId: categoryId }),
 

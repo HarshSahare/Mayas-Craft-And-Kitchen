@@ -5,7 +5,7 @@ export class UploadRepository {
   constructor(private prisma: PrismaClient) {}
 
   async createStorageObject(storageObjects: StorageObjectType[]) {
-    return await this.prisma.storageObject.createMany({
+    return this.prisma.storageObject.createMany({
       data: storageObjects.map((data) => ({
         id: data.id,
         storageKey: data.storageKey,
