@@ -184,7 +184,13 @@ export class CategoryService {
     };
   }
 
-  async getRootCategory() {
-    return await this.repo.getRootCategory();
+  async getRootCategory(): Promise<CategoryQueryResponseType> {
+    const categories = await this.repo.getRootCategory();
+
+    return {
+      hasMore: false,
+      categories,
+      nextCursor: null,
+    };
   }
 }
