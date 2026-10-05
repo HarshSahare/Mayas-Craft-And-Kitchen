@@ -29,7 +29,7 @@ model Product {
 
 model ProductImage {
   id           String    @id @default(uuid(7)) @db.Uuid
-  storageKey   String    @unique
+  storageKey   String
   productId    String    @db.Uuid
   displayOrder Int
   deletedAt    DateTime?
