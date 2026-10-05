@@ -28,10 +28,10 @@ app.use("/api/upload", uploadRoutes);
 
 app.use("/api/category", categoryRoutes);
 
+app.use(errorMiddleware);
+
 app.listen(env.PORT, () => {
   console.log(`Server running on http://localhost:${env.PORT}`);
 });
-
-app.use(errorMiddleware);
 
 export default app;
