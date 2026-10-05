@@ -1,8 +1,4 @@
-enum ProductStatus {
-  DRAFT = "DRAFT",
-  HIDDEN = "HIDDEN",
-  ACTIVE = "ACTIVE",
-}
+import { ProductStatus } from "shared/modules/product";
 
 type ProductImage = {
   storageKey: string;

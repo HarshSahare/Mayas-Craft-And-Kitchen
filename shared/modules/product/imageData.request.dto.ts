@@ -8,8 +8,12 @@ const productImageDataDto = z.object({
     .max(10),
 });
 
-export const ProductImagesDataDto = z.object({
+export const ProductImagesRequestDataDto = z.object({
   images: z
     .array(productImageDataDto)
     .min(1, "At least one product Image is required"),
 });
+
+export type ProductImageRequestDataType = z.infer<
+  typeof ProductImagesRequestDataDto
+>;

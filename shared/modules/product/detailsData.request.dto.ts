@@ -1,6 +1,6 @@
 import z from "zod";
 
-const productDetailDataDto = z.object({
+const ProductDetailDataDto = z.object({
   text: z
     .string()
     .min(1, "text for product detail cannot be empty")
@@ -10,8 +10,12 @@ const productDetailDataDto = z.object({
     .min(0, "Display order cannot be lower than 0 for product detail "),
 });
 
-export const ProductDetailsDataDto = z.object({
+export const ProductDetailsRequestDataDto = z.object({
   details: z
-    .array(productDetailDataDto)
+    .array(ProductDetailDataDto)
     .min(1, "At least one detail is required"),
 });
+
+export type ProductDetailsRequestDataType = z.infer<
+  typeof ProductDetailsRequestDataDto
+>;

@@ -1,11 +1,5 @@
 import {
-  ProductCategoriesResponse,
-  ProductDeliveryInfoResponse,
-  ProductDetailResponse,
-  ProductHighlightResponse,
-  ProductImageResponse,
-  ProductOptionResponse,
-  ProductResponse,
+  getProductByIdResponseType,
   ProductStatus,
 } from "shared/modules/product";
 import { Prisma } from "../../generated/prisma/client";
@@ -33,7 +27,7 @@ type ProductWithRelations = Prisma.ProductGetPayload<{
 
 const productDetailEntityToDto = (
   db_product: ProductWithRelations,
-): ProductDetailResponse[] => {
+): getProductByIdResponseType["details"] => {
   return db_product.details.map((d) => ({
     id: d.id,
     text: d.text,
@@ -43,7 +37,7 @@ const productDetailEntityToDto = (
 
 const productDeliveryInfoEntityToDto = (
   db_product: ProductWithRelations,
-): ProductDeliveryInfoResponse | null => {
+): getProductByIdResponseType["deliveryInfo"] => {
   return db_product.deliveryInfo
     ? {
         id: db_product.deliveryInfo.id,
@@ -55,7 +49,7 @@ const productDeliveryInfoEntityToDto = (
 
 const productImageEntityToDto = (
   db_product: ProductWithRelations,
-): ProductImageResponse[] => {
+): getProductByIdResponseType["images"] => {
   return db_product.images.map((i) => ({
     id: i.id,
     storageKey: `${env.MINIO_ENDPOINT}/${env.MINIO_BUCKET}/${i.storageKey}`,
@@ -65,7 +59,7 @@ const productImageEntityToDto = (
 
 const productOptionEntityToDto = (
   db_product: ProductWithRelations,
-): ProductOptionResponse[] => {
+): getProductByIdResponseType["options"] => {
   return db_product.options.map((o) => ({
     id: o.id,
     label: o.label,
@@ -81,7 +75,7 @@ const productOptionEntityToDto = (
 
 const productHighlightEntityToDto = (
   db_product: ProductWithRelations,
-): ProductHighlightResponse[] => {
+): getProductByIdResponseType["highlights"] => {
   return db_product.highlights.map((h) => ({
     id: h.id,
     displayOrder: h.displayOrder,
@@ -92,18 +86,17 @@ const productHighlightEntityToDto = (
 
 const productCategoriesEntityToDto = (
   data: ProductWithRelations,
-): ProductCategoriesResponse[] => {
+): getProductByIdResponseType["categories"] => {
   const ids = data.categories.flatMap((categoryItem) => [
     { id: categoryItem.category.id, name: categoryItem.category.name },
   ]);
-
   return ids;
 };
 
 export const productEntityToDto = (
   db_product: ProductWithRelations,
-): ProductResponse => {
-  const product: ProductResponse = {
+): getProductByIdResponseType => {
+  const product = {
     id: db_product.id,
     status: db_product.status as ProductStatus,
     openGraphImageKey: db_product.openGraphImageKey,

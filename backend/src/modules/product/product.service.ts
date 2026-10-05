@@ -11,6 +11,10 @@ import {
   ProductOptionData,
   ProductOptionValueData,
 } from "./product.types";
+import {
+  getProductByIdResponseType,
+  ProductBasicResponseDataType,
+} from "shared/modules/product";
 
 export class ProductService {
   constructor(private repository: ProductRepository) {}
@@ -26,7 +30,7 @@ export class ProductService {
       throw new ApiError("Product Not found", "Product Not Found", 404);
   }
 
-  async getProductById(id: string) {
+  async getProductById(id: string): Promise<getProductByIdResponseType> {
     const product = await this.repository.getProductById(id);
     if (!product)
       throw new ApiError("PRODUCT_NOT_FOUND", "Product Not Found", 404);
@@ -34,20 +38,21 @@ export class ProductService {
     return productEntityToDto(product);
   }
 
-  async createProduct(data: ProductBasicData): Promise<{ id: string }> {
+  async createProduct(
+    data: ProductBasicData,
+  ): Promise<ProductBasicResponseDataType> {
     const product_id = await this.repository.createProduct(data);
     return product_id;
   }
 
   async updateProduct(productId: string, data: ProductBasicData) {
     await this.checkProductExist(productId);
-    const product_id = await this.repository.updateProduct(productId, data);
-    return product_id;
+    await this.repository.updateProduct(productId, data);
   }
 
   async deleteProduct(productId: string) {
     await this.checkProductExist(productId);
-    return await this.repository.deleteProduct(productId);
+    await this.repository.deleteProduct(productId);
   }
 
   validateImagesData(data: ProductImageData) {
@@ -77,17 +82,17 @@ export class ProductService {
   async createImages(productId: string, data: ProductImageData) {
     await this.checkProductExist(productId);
     this.validateImagesData(data);
-    return await this.repository.createImages(productId, data);
+    await this.repository.createImages(productId, data);
   }
 
   async updateImages(productId: string, data: ProductImageData) {
     this.checkProductExist(productId);
     this.validateImagesData(data);
-    return await this.repository.updateImages(productId, data);
+    await this.repository.updateImages(productId, data);
   }
 
   async deleteImages(productId: string) {
-    return await this.repository.deleteImages(productId);
+    await this.repository.deleteImages(productId);
   }
 
   validateHighlights(data: ProductHighlightData) {
@@ -118,18 +123,18 @@ export class ProductService {
   async createHighlights(productId: string, data: ProductHighlightData) {
     await this.checkProductExist(productId);
     this.validateHighlights(data);
-    return await this.repository.createHighlights(productId, data);
+    await this.repository.createHighlights(productId, data);
   }
 
   async updateHighlights(productId: string, data: ProductHighlightData) {
     await this.checkProductExist(productId);
     this.validateHighlights(data);
-    return await this.repository.updateHighlights(productId, data);
+    await this.repository.updateHighlights(productId, data);
   }
 
   async deleteHighlights(productId: string) {
     await this.checkProductExist(productId);
-    return this.repository.deleteHighlights(productId);
+    this.repository.deleteHighlights(productId);
   }
 
   validateOptionValuesData(data: ProductOptionValueData[]) {
@@ -166,18 +171,18 @@ export class ProductService {
   async createOptions(productId: string, data: ProductOptionData) {
     await this.checkProductExist(productId);
     this.validateOptionsData(data);
-    return await this.repository.createOptions(productId, data);
+    await this.repository.createOptions(productId, data);
   }
 
   async updateOptions(productId: string, data: ProductOptionData) {
     await this.checkProductExist(productId);
     this.validateOptionsData(data);
-    return await this.repository.updateOptions(productId, data);
+    await this.repository.updateOptions(productId, data);
   }
 
   async deleteOptions(productId: string) {
     await this.checkProductExist(productId);
-    return this.repository.deleteOptions(productId);
+    this.repository.deleteOptions(productId);
   }
 
   validateDetailsData(data: ProductDetailData) {
@@ -198,33 +203,33 @@ export class ProductService {
   async createDetails(productId: string, data: ProductDetailData) {
     await this.checkProductExist(productId);
     this.validateDetailsData(data);
-    return await this.repository.createDetails(productId, data);
+    await this.repository.createDetails(productId, data);
   }
 
   async updateDetails(productId: string, data: ProductDetailData) {
     await this.checkProductExist(productId);
     this.validateDetailsData(data);
-    return await this.repository.updateDetails(productId, data);
+    await this.repository.updateDetails(productId, data);
   }
 
   async deleteDetails(productId: string) {
     await this.checkProductExist(productId);
-    return await this.repository.deleteDetails(productId);
+    await this.repository.deleteDetails(productId);
   }
 
   async createDeliveryInfo(productId: string, data: ProductDeliveryInfoData) {
     await this.checkProductExist(productId);
-    return await this.repository.createDeliveryInfo(productId, data);
+    await this.repository.createDeliveryInfo(productId, data);
   }
 
   async updateDeliveryInfo(productId: string, data: ProductDeliveryInfoData) {
     await this.checkProductExist(productId);
-    return await this.repository.updateDeliveryInfo(productId, data);
+    await this.repository.updateDeliveryInfo(productId, data);
   }
 
   async deleteDeliveryInfo(productId: string) {
     await this.checkProductExist(productId);
-    return await this.repository.deleteDeliveryInfo(productId);
+    await this.repository.deleteDeliveryInfo(productId);
   }
 
   async categoriesExist(data: string[]) {
@@ -256,7 +261,7 @@ export class ProductService {
     await this.checkProductExist(productId);
     this.validateCategoriesData(data);
     await this.checkCategoriesExist(data.categoryIds);
-    return await this.repository.addCategories(productId, data);
+    await this.repository.addCategories(productId, data);
   }
 
   async updateCategories(
@@ -266,11 +271,11 @@ export class ProductService {
     await this.checkProductExist(productId);
     this.validateCategoriesData(data);
     await this.checkCategoriesExist(data.categoryIds);
-    return await this.repository.updateCategories(productId, data);
+    await this.repository.updateCategories(productId, data);
   }
 
   async deleteCategories(productId: string) {
     await this.checkProductExist(productId);
-    return await this.repository.deleteCategories(productId);
+    await this.repository.deleteCategories(productId);
   }
 }

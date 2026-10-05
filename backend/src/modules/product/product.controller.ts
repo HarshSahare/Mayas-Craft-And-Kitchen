@@ -1,16 +1,7 @@
 import { Request, Response } from "express";
 import { ProductService } from "./product.service";
 import { successResponse } from "../../utils/apiResponse";
-import {
-  ProductBasicDataDto,
-  ProductCategoryRelationDataDto,
-  ProductDeliveryInfoDataDto,
-  ProductDetailsDataDto,
-  ProductHighLightsDataDto,
-  productIdParamDto,
-  ProductImagesDataDto,
-  ProductOptionsDataDto,
-} from "shared/modules/product";
+import { ProductBasicRequestDataDto, ProductCategoryRelationRequestDataDto, ProductDeliveryInfoRequestDataDto, ProductDetailsRequestDataDto, ProductHighLightsDataRequestDto, productIdParamDto, ProductImagesRequestDataDto, ProductOptionsRequestDataDto } from "shared/modules/product";
 
 export class ProductController {
   constructor(private service: ProductService) {}
@@ -22,14 +13,14 @@ export class ProductController {
   };
 
   createProduct = async (req: Request, res: Response) => {
-    const parameter = ProductBasicDataDto.parse(req.body);
+    const parameter = ProductBasicRequestDataDto.parse(req.body);
     const productId = await this.service.createProduct(parameter);
     res.status(201).json(successResponse("Success", productId));
   };
 
   updateProduct = async (req: Request, res: Response) => {
     const { id } = productIdParamDto.parse(req.params);
-    const parameter = ProductBasicDataDto.parse(req.body);
+    const parameter = ProductBasicRequestDataDto.parse(req.body);
     await this.service.updateProduct(id, parameter);
     res.status(200).json(successResponse("Successfully Updated", null));
   };
@@ -42,14 +33,14 @@ export class ProductController {
 
   createImages = async (req: Request, res: Response) => {
     const { id } = productIdParamDto.parse(req.params);
-    const parameter = ProductImagesDataDto.parse(req.body);
+    const parameter = ProductImagesRequestDataDto.parse(req.body);
     await this.service.createImages(id, parameter);
     res.status(201).json(successResponse("Successfully Created", null));
   };
 
   updateImages = async (req: Request, res: Response) => {
     const { id } = productIdParamDto.parse(req.params);
-    const parameter = ProductImagesDataDto.parse(req.body);
+    const parameter = ProductImagesRequestDataDto.parse(req.body);
     await this.service.updateImages(id, parameter);
     res.status(200).json(successResponse("Successfully updated", null));
   };
@@ -62,14 +53,14 @@ export class ProductController {
 
   createHighlights = async (req: Request, res: Response) => {
     const { id } = productIdParamDto.parse(req.params);
-    const parameter = ProductHighLightsDataDto.parse(req.body);
+    const parameter = ProductHighLightsDataRequestDto.parse(req.body);
     await this.service.createHighlights(id, parameter);
     res.status(201).json(successResponse("Successfully Created", null));
   };
 
   updateHighlights = async (req: Request, res: Response) => {
     const { id } = productIdParamDto.parse(req.params);
-    const parameter = ProductHighLightsDataDto.parse(req.body);
+    const parameter = ProductHighLightsDataRequestDto.parse(req.body);
     await this.service.updateHighlights(id, parameter);
     res.status(200).json(successResponse("Successfully Updated", null));
   };
@@ -82,14 +73,14 @@ export class ProductController {
 
   createOptions = async (req: Request, res: Response) => {
     const { id } = productIdParamDto.parse(req.params);
-    const parameter = ProductOptionsDataDto.parse(req.body);
+    const parameter = ProductOptionsRequestDataDto.parse(req.body);
     await this.service.createOptions(id, parameter);
     res.status(201).json(successResponse("Successfully Created", null));
   };
 
   updateOptions = async (req: Request, res: Response) => {
     const { id } = productIdParamDto.parse(req.params);
-    const parameter = ProductOptionsDataDto.parse(req.body);
+    const parameter = ProductOptionsRequestDataDto.parse(req.body);
     await this.service.updateOptions(id, parameter);
     res.status(200).json(successResponse("Successfully Updated", null));
   };
@@ -102,14 +93,14 @@ export class ProductController {
 
   createDetails = async (req: Request, res: Response) => {
     const { id } = productIdParamDto.parse(req.params);
-    const parameter = ProductDetailsDataDto.parse(req.body);
+    const parameter = ProductDetailsRequestDataDto.parse(req.body);
     await this.service.createDetails(id, parameter);
     res.status(201).json(successResponse("Successfully Created", null));
   };
 
   updateDetails = async (req: Request, res: Response) => {
     const { id } = productIdParamDto.parse(req.params);
-    const parameter = ProductDetailsDataDto.parse(req.body);
+    const parameter = ProductDetailsRequestDataDto.parse(req.body);
     await this.service.updateDetails(id, parameter);
     res.status(200).json(successResponse("Successfully Updated", null));
   };
@@ -122,14 +113,14 @@ export class ProductController {
 
   createDeliveryInfo = async (req: Request, res: Response) => {
     const { id } = productIdParamDto.parse(req.params);
-    const parameter = ProductDeliveryInfoDataDto.parse(req.body);
+    const parameter = ProductDeliveryInfoRequestDataDto.parse(req.body);
     await this.service.createDeliveryInfo(id, parameter);
     res.status(201).json(successResponse("Successfully created", null));
   };
 
   updateDeliveryInfo = async (req: Request, res: Response) => {
     const { id } = productIdParamDto.parse(req.params);
-    const parameter = ProductDeliveryInfoDataDto.parse(req.body);
+    const parameter = ProductDeliveryInfoRequestDataDto.parse(req.body);
     await this.service.updateDeliveryInfo(id, parameter);
     res.status(200).json(successResponse("Successfully Updated", null));
   };
@@ -142,14 +133,14 @@ export class ProductController {
 
   addCategory = async (req: Request, res: Response) => {
     const { id } = productIdParamDto.parse(req.params);
-    const parameter = ProductCategoryRelationDataDto.parse(req.body);
+    const parameter = ProductCategoryRelationRequestDataDto.parse(req.body);
     await this.service.addCategories(id, parameter);
     res.status(201).json(successResponse("Successfully Created", null));
   };
 
   updateCategory = async (req: Request, res: Response) => {
     const { id } = productIdParamDto.parse(req.params);
-    const parameter = ProductCategoryRelationDataDto.parse(req.body);
+    const parameter = ProductCategoryRelationRequestDataDto.parse(req.body);
     await this.service.updateCategories(id, parameter);
     res.status(200).json(successResponse("Successfully Updated", null));
   };

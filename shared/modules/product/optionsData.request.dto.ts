@@ -19,8 +19,12 @@ const productOptionDataDto = z.object({
     .min(0, "Display order cannot be lower than 0 for options"),
 });
 
-export const ProductOptionsDataDto = z.object({
+export const ProductOptionsRequestDataDto = z.object({
   options: z
     .array(productOptionDataDto)
     .min(1, "At least one option is required"),
 });
+
+export type ProductOptionsRequestDataType = z.infer<
+  typeof ProductOptionsRequestDataDto
+>;

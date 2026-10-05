@@ -1,15 +1,17 @@
 import z from "zod";
-import { ProductStatus } from "./product.types";
+import { ProductStatusEnum } from "./getProductById.response";
 
-
-export const ProductBasicDataDto = z.object({
+export const ProductBasicRequestDataDto = z.object({
   title: z.string().min(1, "Title is required"),
   price: z.int().min(1, "Price cannot be negative"),
   description: z
     .string()
     .min(1, "Description is required")
     .max(500, "Description is too long"),
-  status: z.enum(ProductStatus).default(ProductStatus.DRAFT),
+  status: ProductStatusEnum,
   openGraphImageKey: z.string().nullable().default(null),
-  
 });
+
+export type ProductBasicRequestDataType = z.infer<
+  typeof ProductBasicRequestDataDto
+>;

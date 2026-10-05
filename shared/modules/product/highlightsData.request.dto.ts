@@ -14,8 +14,12 @@ const productHighLightDataDto = z.object({
     .min(0, "Display order cannot be lower than 0 for highlights "),
 });
 
-export const ProductHighLightsDataDto = z.object({
+export const ProductHighLightsDataRequestDto = z.object({
   highlights: z
     .array(productHighLightDataDto)
     .min(1, "at least one highlight is required"),
 });
+
+export type ProductHighlightsRequestDataType = z.infer<
+  typeof ProductHighLightsDataRequestDto
+>;
