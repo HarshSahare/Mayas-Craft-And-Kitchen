@@ -17,6 +17,8 @@ import { decodeCursor, encodeCursor } from "../../utils/encodeDecodeBase64";
 
 export class CategoryService {
   constructor(private repo: CategoryRepository) {}
+  
+  private createdBy = "01a1082b-522d-7689-bb67-1ca57cdcf410";
 
   private async checkCategoryExist(id: string) {
     const cat = await this.repo.categoryExist(id);
@@ -43,8 +45,7 @@ export class CategoryService {
   async createCategory(
     data: CategoryDataRequestType,
   ): Promise<CategoryDataResponseType> {
-    const createdBy = "01a1082b-522d-7689-bb67-1ca57cdcf410";
-    return await this.repo.createCategory(data.name, createdBy, data.parentId);
+    return await this.repo.createCategory(data.name, this.createdBy, data.parentId);
   }
 
   async updateCategory(id: string, data: CategoryDataRequestType) {
@@ -102,8 +103,7 @@ export class CategoryService {
 
   async addProductsToCategory(id: string, data: CategoryProductDataType) {
     await this.checkProductsExist(data.productIds);
-    const createdBy = "01a1082b-522d-7689-bb67-1ca57cdcf410";
-    await this.repo.addProductsToCategory(id, data.productIds, createdBy);
+    await this.repo.addProductsToCategory(id, data.productIds, this.createdBy);
   }
 
   async removeProductsFromCategory(id: string, data: CategoryProductDataType) {

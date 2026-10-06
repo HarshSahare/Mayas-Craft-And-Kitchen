@@ -25,6 +25,8 @@ import { decodeCursor, encodeCursor } from "../../utils/encodeDecodeBase64";
 export class ProductService {
   constructor(private repository: ProductRepository) {}
 
+  private createdBy = "01a1082b-522d-7689-bb67-1ca57cdcf410";
+
   private async productExist(id: string): Promise<boolean> {
     const product_id = await this.repository.productExist(id);
     if (!product_id) return false;
@@ -47,7 +49,7 @@ export class ProductService {
   async createProduct(
     data: ProductBasicData,
   ): Promise<ProductBasicResponseDataType> {
-    const product_id = await this.repository.createProduct(data);
+    const product_id = await this.repository.createProduct(data, this.createdBy);
     return product_id;
   }
 
@@ -267,7 +269,7 @@ export class ProductService {
     await this.checkProductExist(productId);
     this.validateCategoriesData(data);
     await this.checkCategoriesExist(data.categoryIds);
-    await this.repository.addCategories(productId, data);
+    await this.repository.addCategories(productId, data, this.createdBy);
   }
 
   async updateCategories(
@@ -277,7 +279,7 @@ export class ProductService {
     await this.checkProductExist(productId);
     this.validateCategoriesData(data);
     await this.checkCategoriesExist(data.categoryIds);
-    await this.repository.updateCategories(productId, data);
+    await this.repository.updateCategories(productId, data, this.createdBy);
   }
 
   async deleteCategories(productId: string) {
@@ -289,7 +291,7 @@ export class ProductService {
     data: ProductQueryRequestType,
   ): Promise<ProductQueryResponseType> {
     const cursor = decodeCursor(data.cursor, ProductQueryCursor);
-    
+
     const result = await this.repository.getProducts(
       data.sortBy as ProductSortByEnum,
       data.sortOrder,

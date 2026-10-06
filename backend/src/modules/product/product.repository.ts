@@ -153,7 +153,7 @@ export class ProductRepository {
     });
   }
 
-  async createProduct(product: ProductBasicData) {
+  async createProduct(product: ProductBasicData, createdBy: string) {
     return this.prisma.product.create({
       data: {
         status: product.status,
@@ -161,7 +161,7 @@ export class ProductRepository {
         description: product.description,
         price: product.price,
         openGraphImageKey: product.openGraphImageKey,
-        createdBy: "01a09bc6-7413-723d-a159-5bcc1c4df830",
+        createdBy
       },
       select: {
         id: true,
@@ -457,12 +457,12 @@ export class ProductRepository {
     });
   }
 
-  async addCategories(productId: string, data: ProductCategoriesRelationData) {
+  async addCategories(productId: string, data: ProductCategoriesRelationData, createdBy: string) {
     return this.prisma.categoryItem.createMany({
       data: data.categoryIds.map((c) => ({
         categoryId: c,
         productId: productId,
-        createdBy: "01a09bc6-7413-723d-a159-5bcc1c4df830",
+        createdBy,
       })),
     });
   }
@@ -470,6 +470,7 @@ export class ProductRepository {
   async updateCategories(
     productId: string,
     data: ProductCategoriesRelationData,
+    createdBy : string
   ) {
     return this.prisma.$transaction(async (tx) => {
       await tx.categoryItem.updateMany({
@@ -483,7 +484,7 @@ export class ProductRepository {
         data: data.categoryIds.map((categoryId) => ({
           categoryId,
           productId,
-          createdBy: "01a09bc6-7413-723d-a159-5bcc1c4df830",
+          createdBy,
         })),
       });
     });
