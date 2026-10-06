@@ -1,11 +1,11 @@
 import z from "zod";
 import { ApiError } from "./apiError";
 
-export function encodeCategoryCursor<T>(data: T | null): string {
+export function encodeCursor<T>(data: T | null): string {
   return Buffer.from(JSON.stringify(data)).toString("base64");
 }
 
-export function decodeCategoryCursor<T>(
+export function decodeCursor<T>(
   token: string | null,
   schema: z.ZodType<T>,
 ): T | null {

@@ -10,11 +10,17 @@ import {
   ProductImageData,
   ProductOptionData,
   ProductOptionValueData,
+  ProductQueryCursor,
+  ProductQueryCursorType,
+  ProductSortByEnum,
 } from "./product.types";
 import {
-  getProductByIdResponseType,
+  GetProductByIdResponseType,
   ProductBasicResponseDataType,
+  ProductQueryRequestType,
+  ProductQueryResponseType,
 } from "shared/modules/product";
+import { decodeCursor, encodeCursor } from "../../utils/encodeDecodeBase64";
 
 export class ProductService {
   constructor(private repository: ProductRepository) {}
@@ -30,7 +36,7 @@ export class ProductService {
       throw new ApiError("Product Not found", "Product Not Found", 404);
   }
 
-  async getProductById(id: string): Promise<getProductByIdResponseType> {
+  async getProductById(id: string): Promise<GetProductByIdResponseType> {
     const product = await this.repository.getProductById(id);
     if (!product)
       throw new ApiError("PRODUCT_NOT_FOUND", "Product Not Found", 404);
@@ -277,5 +283,44 @@ export class ProductService {
   async deleteCategories(productId: string) {
     await this.checkProductExist(productId);
     await this.repository.deleteCategories(productId);
+  }
+
+  async getProducts(
+    data: ProductQueryRequestType,
+  ): Promise<ProductQueryResponseType> {
+    const cursor = decodeCursor(data.cursor, ProductQueryCursor);
+    
+    const result = await this.repository.getProducts(
+      data.sortBy as ProductSortByEnum,
+      data.sortOrder,
+      data.limit + 1,
+      cursor,
+      data.productTitle,
+    );
+
+    const hasMore = result.length > data.limit;
+    const products = result.slice(0, data.limit);
+    const lastProduct = hasMore && result[result.length - 1];
+    const nextCursor =
+      hasMore && lastProduct
+        ? encodeCursor<ProductQueryCursorType>({
+            id: lastProduct.id,
+            title: lastProduct.title,
+            price: lastProduct.price,
+            createdAt: lastProduct.createdAt.toISOString(),
+          })
+        : null;
+
+    return {
+      hasMore,
+      products: products.map((p) => ({
+        id: p.id,
+        title: p.title,
+        description: p.description,
+        openGraphImageKey: p.openGraphImageKey,
+        price: p.price,
+      })),
+      nextCursor,
+    };
   }
 }

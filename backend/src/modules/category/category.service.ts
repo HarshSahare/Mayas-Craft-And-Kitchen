@@ -13,10 +13,7 @@ import {
   CategoryCursorSchema,
   CategoryProductCursorSchema,
 } from "./category.type";
-import {
-  decodeCategoryCursor,
-  encodeCategoryCursor,
-} from "../../utils/encodeDecodeBase64";
+import { decodeCursor, encodeCursor } from "../../utils/encodeDecodeBase64";
 
 export class CategoryService {
   constructor(private repo: CategoryRepository) {}
@@ -66,10 +63,7 @@ export class CategoryService {
     data: CategoryProductQueryRequestType,
   ): Promise<CategoryProductQueryResponseType> {
     await this.checkCategoryExist(categoryId);
-    const cursor = decodeCategoryCursor(
-      data.cursor,
-      CategoryProductCursorSchema,
-    );
+    const cursor = decodeCursor(data.cursor, CategoryProductCursorSchema);
     const result = await this.repo.getCategoryProducts(
       categoryId,
       data.sortBy,
@@ -85,7 +79,7 @@ export class CategoryService {
 
     const nextCursor =
       hasMore && lastProduct
-        ? encodeCategoryCursor({
+        ? encodeCursor({
             id: lastProduct.product.id,
             title: lastProduct.product.title,
             price: lastProduct.product.price,
@@ -120,7 +114,7 @@ export class CategoryService {
   async getCategories(
     data: CategoryQueryRequestType,
   ): Promise<CategoryQueryResponseType> {
-    const cursor = decodeCategoryCursor(data.cursor, CategoryCursorSchema);
+    const cursor = decodeCursor(data.cursor, CategoryCursorSchema);
     const items = await this.repo.getCategories(
       data.limit + 1,
       data.sortBy,
@@ -135,7 +129,7 @@ export class CategoryService {
 
     const nextCursor =
       hasMore && lastCategory
-        ? encodeCategoryCursor({
+        ? encodeCursor({
             id: lastCategory.id,
             name: lastCategory.name,
             createdAt: lastCategory.createdAt.toISOString(),
@@ -153,7 +147,7 @@ export class CategoryService {
     categoryId: string,
     data: CategoryQueryRequestType,
   ): Promise<CategoryQueryResponseType> {
-    const cursor = decodeCategoryCursor(data.cursor, CategoryCursorSchema);
+    const cursor = decodeCursor(data.cursor, CategoryCursorSchema);
     const items = await this.repo.getCategories(
       data.limit + 1,
       data.sortBy,
@@ -170,7 +164,7 @@ export class CategoryService {
 
     const nextCursor =
       hasMore && lastCategory
-        ? encodeCategoryCursor({
+        ? encodeCursor({
             id: lastCategory.id,
             name: lastCategory.name,
             createdAt: lastCategory.createdAt.toISOString(),

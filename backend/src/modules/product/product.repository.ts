@@ -8,10 +8,95 @@ import {
   ProductHighlightData,
   ProductImageData,
   ProductOptionData,
+  ProductQueryCursorType,
+  ProductSortByEnum,
 } from "./product.types";
 
 export class ProductRepository {
   constructor(private prisma: PrismaClient) {}
+
+  async getProducts(
+    sortBy: ProductSortByEnum,
+    sortOrder: "asc" | "desc",
+    limit: number,
+    cursor: ProductQueryCursorType | null,
+    productTitle?: string,
+    isAdmin: boolean = false,
+  ) {
+    return this.prisma.product.findMany({
+      where: {
+        deletedAt: null,
+        ...(!isAdmin && { status: "ACTIVE" }),
+        ...(productTitle && { title: { contains: productTitle } }),
+
+        ...(cursor !== null &&
+          (sortBy === ProductSortByEnum.TITLE
+            ? {
+                OR: [
+                  {
+                    title: {
+                      [sortOrder === "asc" ? "gt" : "lt"]: cursor.title,
+                    },
+                  },
+                  {
+                    title: cursor.title,
+                    id: {
+                      lt: cursor.id,
+                    },
+                  },
+                ],
+              }
+            : sortBy === ProductSortByEnum.PRICE
+              ? {
+                  OR: [
+                    {
+                      price: {
+                        [sortOrder === "asc" ? "gt" : "lt"]: cursor.price,
+                      },
+                    },
+                    {
+                      price: cursor.price,
+                      id: {
+                        lt: cursor.id,
+                      },
+                    },
+                  ],
+                }
+              : {
+                  OR: [
+                    {
+                      createdAt: {
+                        [sortOrder === "asc" ? "gt" : "lt"]: cursor.createdAt,
+                      },
+                    },
+                    {
+                      createdAt: cursor.createdAt,
+                      id: {
+                        lt: cursor.id,
+                      },
+                    },
+                  ],
+                })),
+      },
+      orderBy: [
+        sortBy === ProductSortByEnum.TITLE
+          ? { title: sortOrder }
+          : sortBy === ProductSortByEnum.PRICE
+            ? { price: sortOrder }
+            : { createdAt: sortOrder },
+        { id: "desc" },
+      ],
+      take: limit,
+      select: {
+        id: true,
+        title: true,
+        price: true,
+        description: true,
+        openGraphImageKey: true,
+        createdAt: true,
+      },
+    });
+  }
 
   async getProductById(productId: string) {
     return this.prisma.product.findUnique({

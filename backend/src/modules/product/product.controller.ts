@@ -1,10 +1,26 @@
 import { Request, Response } from "express";
 import { ProductService } from "./product.service";
 import { successResponse } from "../../utils/apiResponse";
-import { ProductBasicRequestDataDto, ProductCategoryRelationRequestDataDto, ProductDeliveryInfoRequestDataDto, ProductDetailsRequestDataDto, ProductHighLightsDataRequestDto, productIdParamDto, ProductImagesRequestDataDto, ProductOptionsRequestDataDto } from "shared/modules/product";
+import {
+  ProductBasicRequestDataDto,
+  ProductCategoryRelationRequestDataDto,
+  ProductDeliveryInfoRequestDataDto,
+  ProductDetailsRequestDataDto,
+  ProductHighLightsDataRequestDto,
+  productIdParamDto,
+  ProductImagesRequestDataDto,
+  ProductOptionsRequestDataDto,
+  ProductQueryRequestDto,
+} from "shared/modules/product";
 
 export class ProductController {
   constructor(private service: ProductService) {}
+
+  getProducts = async (req: Request, res: Response) => {
+    const parameter = ProductQueryRequestDto.parse(req.query);
+    const result = await this.service.getProducts(parameter);
+    res.status(200).json(successResponse("Successfully Fetched", result));
+  };
 
   getProductById = async (req: Request, res: Response) => {
     const parameter = productIdParamDto.parse(req.params);

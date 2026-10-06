@@ -1,4 +1,5 @@
 import { ProductStatus } from "shared/modules/product";
+import z from "zod";
 
 type ProductImage = {
   storageKey: string;
@@ -60,3 +61,18 @@ export type ProductDeliveryInfoData = {
 export type ProductCategoriesRelationData = {
   categoryIds: string[];
 };
+
+export enum ProductSortByEnum {
+  TITLE = "title",
+  PRICE = "price",
+  CREATED_AT = "createdAt",
+}
+
+export const ProductQueryCursor = z.object({
+  id: z.uuidv7(),
+  title: z.string(),
+  price: z.int(),
+  createdAt: z.string(),
+});
+
+export type ProductQueryCursorType = z.infer<typeof ProductQueryCursor>;

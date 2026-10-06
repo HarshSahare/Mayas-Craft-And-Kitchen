@@ -3,6 +3,7 @@ import { productController } from "./product.container";
 
 const router = Router();
 
+router.get("/", productController.getProducts);
 router.post("/", productController.createProduct);
 
 router.get("/:id", productController.getProductById);
