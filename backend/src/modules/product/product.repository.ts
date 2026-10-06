@@ -88,6 +88,7 @@ export class ProductRepository {
       ],
       take: limit,
       select: {
+        ...(isAdmin && { status: true }),
         id: true,
         title: true,
         price: true,
@@ -98,11 +99,12 @@ export class ProductRepository {
     });
   }
 
-  async getProductById(productId: string) {
+  async getProductById(productId: string, isAdmin: boolean = false) {
     return this.prisma.product.findUnique({
       where: {
         id: productId,
         deletedAt: null,
+        ...(!isAdmin && { status: "ACTIVE" }),
       },
       include: {
         images: {
@@ -237,11 +239,12 @@ export class ProductRepository {
     });
   }
 
-  async productExist(productId: string) {
+  async productExist(productId: string, isAdmin: boolean = false) {
     return this.prisma.product.findFirst({
       where: {
         id: productId,
         deletedAt: null,
+        ...(!isAdmin && { status: "ACTIVE" }),
       },
       select: {
         id: true,

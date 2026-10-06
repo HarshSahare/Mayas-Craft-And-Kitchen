@@ -66,10 +66,10 @@ export class CategoryRepository {
     });
   }
 
-  async getProducts(productId: string[]) {
+  async getProducts(productId: string[], isAdmin: boolean = false) {
     return this.prisma.product.findMany({
       where: {
-        status: "ACTIVE",
+        ...(!isAdmin && { status: "ACTIVE" }),
         deletedAt: null,
         id: {
           in: productId,
@@ -113,6 +113,7 @@ export class CategoryRepository {
     limit: number,
     cursor: CategoryProductCursorType | null,
     productTitle?: string,
+    isAdmin: boolean = false,
   ) {
     return this.prisma.categoryItem.findMany({
       where: {
@@ -121,7 +122,7 @@ export class CategoryRepository {
 
         product: {
           deletedAt: null,
-          status: "ACTIVE",
+          ...(!isAdmin && { status: "ACTIVE" }),
 
           ...(productTitle && {
             title: {
@@ -194,6 +195,7 @@ export class CategoryRepository {
         createdAt: true,
         product: {
           select: {
+            ...(isAdmin && { status: true }),
             id: true,
             openGraphImageKey: true,
             title: true,

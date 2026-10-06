@@ -17,7 +17,7 @@ import { decodeCursor, encodeCursor } from "../../utils/encodeDecodeBase64";
 
 export class CategoryService {
   constructor(private repo: CategoryRepository) {}
-  
+
   private createdBy = "01a1082b-522d-7689-bb67-1ca57cdcf410";
 
   private async checkCategoryExist(id: string) {
@@ -26,7 +26,7 @@ export class CategoryService {
       throw new ApiError("CATEGORY_NOT_FOUND", "Category not found", 404);
   }
 
-  private async checkProductsExist(ids: string[]) {
+  private async checkProductsExist(ids: string[], isAdmin?: boolean) {
     const uniqueIds = [...new Set(ids)];
 
     if (uniqueIds.length !== ids.length) {
@@ -37,7 +37,7 @@ export class CategoryService {
       );
     }
 
-    const products = await this.repo.getProducts(ids);
+    const products = await this.repo.getProducts(ids, isAdmin);
     if (products.length !== ids.length)
       throw new ApiError("PRODUCT_NOT_FOUND", "Product not found", 404);
   }
@@ -45,7 +45,11 @@ export class CategoryService {
   async createCategory(
     data: CategoryDataRequestType,
   ): Promise<CategoryDataResponseType> {
-    return await this.repo.createCategory(data.name, this.createdBy, data.parentId);
+    return await this.repo.createCategory(
+      data.name,
+      this.createdBy,
+      data.parentId,
+    );
   }
 
   async updateCategory(id: string, data: CategoryDataRequestType) {
@@ -102,12 +106,12 @@ export class CategoryService {
   }
 
   async addProductsToCategory(id: string, data: CategoryProductDataType) {
-    await this.checkProductsExist(data.productIds);
+    await this.checkProductsExist(data.productIds, true);
     await this.repo.addProductsToCategory(id, data.productIds, this.createdBy);
   }
 
   async removeProductsFromCategory(id: string, data: CategoryProductDataType) {
-    await this.checkProductsExist(data.productIds);
+    await this.checkProductsExist(data.productIds, true);
     await this.repo.removeProductsFromCategory(id, data.productIds);
   }
 
