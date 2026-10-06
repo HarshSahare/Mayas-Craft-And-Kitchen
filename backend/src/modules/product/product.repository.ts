@@ -161,7 +161,7 @@ export class ProductRepository {
         description: product.description,
         price: product.price,
         openGraphImageKey: product.openGraphImageKey,
-        createdBy
+        createdBy,
       },
       select: {
         id: true,
@@ -187,7 +187,7 @@ export class ProductRepository {
   async deleteProduct(productId: string) {
     return this.prisma.product.update({
       data: {
-        deletedAt: new Date().toISOString(),
+        deletedAt: new Date(),
       },
       where: {
         id: productId,
@@ -209,7 +209,7 @@ export class ProductRepository {
     return this.prisma.$transaction(async (tx) => {
       await tx.productImage.updateMany({
         data: {
-          deletedAt: new Date().toISOString(),
+          deletedAt: new Date(),
         },
         where: {
           productId: productId,
@@ -229,7 +229,7 @@ export class ProductRepository {
   async deleteImages(productId: string) {
     return this.prisma.productImage.updateMany({
       data: {
-        deletedAt: new Date().toISOString(),
+        deletedAt: new Date(),
       },
       where: {
         productId: productId,
@@ -457,7 +457,11 @@ export class ProductRepository {
     });
   }
 
-  async addCategories(productId: string, data: ProductCategoriesRelationData, createdBy: string) {
+  async addCategories(
+    productId: string,
+    data: ProductCategoriesRelationData,
+    createdBy: string,
+  ) {
     return this.prisma.categoryItem.createMany({
       data: data.categoryIds.map((c) => ({
         categoryId: c,
@@ -470,11 +474,11 @@ export class ProductRepository {
   async updateCategories(
     productId: string,
     data: ProductCategoriesRelationData,
-    createdBy : string
+    createdBy: string,
   ) {
     return this.prisma.$transaction(async (tx) => {
       await tx.categoryItem.updateMany({
-        data: { deletedAt: new Date().toISOString() },
+        data: { deletedAt: new Date() },
         where: {
           productId,
         },
@@ -492,7 +496,7 @@ export class ProductRepository {
 
   async deleteCategories(productId: string) {
     return this.prisma.categoryItem.updateMany({
-      data: { deletedAt: new Date().toISOString() },
+      data: { deletedAt: new Date() },
       where: { productId: productId },
     });
   }
