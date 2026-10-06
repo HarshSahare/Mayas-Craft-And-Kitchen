@@ -13,7 +13,7 @@ model Product {
   soldCount         Int                  @default(0)
   likeCount         Int                  @default(0)
   ratingCount       Int                  @default(0)
-  ratingAvg         Int                  @default(0)
+  ratingAvg         Float                @default(0)
   status            ProductStatus        @default(DRAFT)
   images            ProductImage[]
   highlights        ProductHighlight[]

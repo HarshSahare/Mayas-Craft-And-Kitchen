@@ -35,6 +35,10 @@ export type ProductBasicData = {
   description: string;
   price: number;
   status: ProductStatus;
+  likeCount: number;
+  soldCount: number;
+  ratingCount: number;
+  ratingAvg: number;
 };
 
 export type ProductImageData = {
@@ -65,6 +69,9 @@ export type ProductCategoriesRelationData = {
 export enum ProductSortByEnum {
   TITLE = "title",
   PRICE = "price",
+  LIKE = "like",
+  RATING = "rating",
+  SOLD = "sold",
   CREATED_AT = "createdAt",
 }
 
@@ -72,6 +79,9 @@ export const ProductQueryCursor = z.object({
   id: z.uuidv7(),
   title: z.string(),
   price: z.int(),
+  likeCount: z.int().positive(),
+  soldCount: z.int().positive(),
+  ratingAvg: z.number().min(0).max(5),
   createdAt: z.string(),
 });
 

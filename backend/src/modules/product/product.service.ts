@@ -16,6 +16,7 @@ import {
 } from "./product.types";
 import {
   GetProductByIdResponseType,
+  ProductBasicRequestDataType,
   ProductBasicResponseDataType,
   ProductQueryRequestType,
   ProductQueryResponseType,
@@ -47,7 +48,7 @@ export class ProductService {
   }
 
   async createProduct(
-    data: ProductBasicData,
+    data: ProductBasicRequestDataType,
   ): Promise<ProductBasicResponseDataType> {
     const product_id = await this.repository.createProduct(
       data,
@@ -56,7 +57,7 @@ export class ProductService {
     return product_id;
   }
 
-  async updateProduct(productId: string, data: ProductBasicData) {
+  async updateProduct(productId: string, data: ProductBasicRequestDataType) {
     await this.checkProductExist(productId, true);
     await this.repository.updateProduct(productId, data);
   }
@@ -302,17 +303,23 @@ export class ProductService {
       data.limit + 1,
       cursor,
       data.productTitle,
+      data.startPrice,
+      data.endPrice,
+      data.rating,
     );
 
     const hasMore = result.length > data.limit;
     const products = result.slice(0, data.limit);
-    const lastProduct = hasMore && result[result.length - 1];
+    const lastProduct = result[result.length - 1];
     const nextCursor =
       hasMore && lastProduct
         ? encodeCursor<ProductQueryCursorType>({
             id: lastProduct.id,
             title: lastProduct.title,
             price: lastProduct.price,
+            likeCount: lastProduct.likeCount,
+            soldCount: lastProduct.soldCount,
+            ratingAvg: lastProduct.ratingAvg,
             createdAt: lastProduct.createdAt.toISOString(),
           })
         : null;
@@ -325,6 +332,10 @@ export class ProductService {
         description: p.description,
         openGraphImageKey: p.openGraphImageKey,
         price: p.price,
+        likeCount: p.likeCount,
+        soldCount: p.soldCount,
+        ratingAvg: p.ratingAvg,
+        ratingCount: p.ratingCount,
       })),
       nextCursor,
     };

@@ -1,4 +1,5 @@
 import { PrismaClient } from "../../generated/prisma/client";
+import { ProductSortByEnum } from "../product/product.types";
 import { CategoryCursorType, CategoryProductCursorType } from "./category.type";
 
 export class CategoryRepository {
@@ -108,11 +109,14 @@ export class CategoryRepository {
 
   async getCategoryProducts(
     id: string,
-    sortBy: "title" | "price" | "createdAt",
+    sortBy: ProductSortByEnum,
     sortOrder: "asc" | "desc",
     limit: number,
     cursor: CategoryProductCursorType | null,
     productTitle?: string,
+    startPrice?: number,
+    endPrice?: number,
+    rating?: number,
     isAdmin: boolean = false,
   ) {
     return this.prisma.categoryItem.findMany({
@@ -130,8 +134,15 @@ export class CategoryRepository {
             },
           }),
 
+          ...(rating !== undefined && { ratingAvg: { gte: rating } }),
+
+          price: {
+            ...(startPrice !== undefined && { gte: startPrice }),
+            ...(endPrice !== undefined && { lte: endPrice }),
+          },
+
           ...(cursor !== null &&
-            (sortBy === "title"
+            (sortBy === ProductSortByEnum.TITLE
               ? {
                   OR: [
                     {
@@ -147,25 +158,69 @@ export class CategoryRepository {
                     },
                   ],
                 }
-              : sortBy === "price" && {
-                  OR: [
-                    {
-                      price: {
-                        [sortOrder === "asc" ? "gt" : "lt"]: cursor.price,
+              : sortBy === ProductSortByEnum.PRICE
+                ? {
+                    OR: [
+                      {
+                        price: {
+                          [sortOrder === "asc" ? "gt" : "lt"]: cursor.price,
+                        },
                       },
-                    },
-                    {
-                      price: cursor.price,
-                      id: {
-                        lt: cursor.id,
+                      {
+                        price: cursor.price,
+                        id: {
+                          lt: cursor.id,
+                        },
                       },
-                    },
-                  ],
-                })),
+                    ],
+                  }
+                : sortBy === ProductSortByEnum.LIKE
+                  ? {
+                      OR: [
+                        {
+                          likeCount: {
+                            [sortOrder === "asc" ? "gt" : "lt"]:
+                              cursor.likeCount,
+                          },
+                        },
+                        { likeCount: cursor.likeCount, id: { lt: cursor.id } },
+                      ],
+                    }
+                  : sortBy === ProductSortByEnum.RATING
+                    ? {
+                        OR: [
+                          {
+                            ratingAvg: {
+                              [sortOrder === "asc" ? "gt" : "lt"]:
+                                cursor.ratingAvg,
+                            },
+                          },
+                          {
+                            ratingAvg: cursor.ratingAvg,
+                            id: { lt: cursor.id },
+                          },
+                        ],
+                      }
+                    : sortBy === ProductSortByEnum.SOLD
+                      ? {
+                          OR: [
+                            {
+                              soldCount: {
+                                [sortOrder === "asc" ? "gt" : "lt"]:
+                                  cursor.soldCount,
+                              },
+                            },
+                            {
+                              soldCount: cursor.soldCount,
+                              id: { lt: cursor.id },
+                            },
+                          ],
+                        }
+                      : undefined)),
         },
 
         ...(cursor !== null &&
-          sortBy === "createdAt" && {
+          sortBy === ProductSortByEnum.CREATED_AT && {
             OR: [
               {
                 createdAt: {
@@ -182,12 +237,25 @@ export class CategoryRepository {
           }),
       },
 
-      orderBy:
-        sortBy === "title"
-          ? [{ product: { title: sortOrder } }, { productId: "desc" }]
-          : sortBy === "price"
-            ? [{ product: { price: sortOrder } }, { productId: "desc" }]
-            : [{ createdAt: sortOrder }, { productId: "desc" }],
+      orderBy: [
+        sortBy !== ProductSortByEnum.CREATED_AT
+          ? {
+              product:
+                sortBy === ProductSortByEnum.TITLE
+                  ? { title: sortOrder }
+                  : sortBy === ProductSortByEnum.PRICE
+                    ? { price: sortOrder }
+                    : sortBy === ProductSortByEnum.LIKE
+                      ? { likeCount: sortOrder }
+                      : sortBy === ProductSortByEnum.RATING
+                        ? {
+                            ratingAvg: sortOrder,
+                          }
+                        : { soldCount: sortOrder },
+            }
+          : { createdAt: sortOrder },
+        { productId: "desc" },
+      ],
 
       take: limit,
 
@@ -201,6 +269,10 @@ export class CategoryRepository {
             title: true,
             description: true,
             price: true,
+            likeCount: true,
+            soldCount: true,
+            ratingCount: true,
+            ratingAvg: true,
           },
         },
       },

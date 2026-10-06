@@ -1,11 +1,17 @@
 import z from "zod";
+import { ProductStatusEnum } from "./getProductById.response";
 
 const products = z.object({
+  status: ProductStatusEnum.optional(),
   id: z.uuidv7(),
   title: z.string(),
   description: z.string(),
   price: z.int().min(0),
   openGraphImageKey: z.string().nullable(),
+  likeCount: z.int().positive(),
+  ratingCount: z.int().positive(),
+  ratingAvg: z.number().min(0).max(5).optional(),
+  soldCount: z.int().positive(),
 });
 
 export const ProductQueryResponseDto = z.object({

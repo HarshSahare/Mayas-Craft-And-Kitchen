@@ -14,6 +14,7 @@ import {
   CategoryProductCursorSchema,
 } from "./category.type";
 import { decodeCursor, encodeCursor } from "../../utils/encodeDecodeBase64";
+import { ProductSortByEnum } from "../product/product.types";
 
 export class CategoryService {
   constructor(private repo: CategoryRepository) {}
@@ -71,11 +72,14 @@ export class CategoryService {
     const cursor = decodeCursor(data.cursor, CategoryProductCursorSchema);
     const result = await this.repo.getCategoryProducts(
       categoryId,
-      data.sortBy,
+      data.sortBy as ProductSortByEnum,
       data.sortOrder,
       data.limit + 1,
       cursor,
       data.productTitle,
+      data.startPrice,
+      data.endPrice,
+      data.rating,
     );
 
     const hasMore = result.length > data.limit;
@@ -88,6 +92,9 @@ export class CategoryService {
             id: lastProduct.product.id,
             title: lastProduct.product.title,
             price: lastProduct.product.price,
+            likeCount: lastProduct.product.likeCount,
+            soldCount: lastProduct.product.soldCount,
+            ratingAvg: lastProduct.product.ratingAvg,
             createdAt: lastProduct.createdAt,
           })
         : null;
@@ -100,6 +107,10 @@ export class CategoryService {
         description: p.product.description,
         price: p.product.price,
         openGraphImageKey: p.product.openGraphImageKey,
+        likeCount: p.product.likeCount,
+        soldCount: p.product.soldCount,
+        ratingAvg: p.product.ratingAvg,
+        ratingCount: p.product.ratingCount,
       })),
       nextCursor,
     };

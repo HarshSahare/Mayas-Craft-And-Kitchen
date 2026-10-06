@@ -9,6 +9,10 @@ export const ProductBasicRequestDataDto = z.object({
     .min(1, "Description is required")
     .max(500, "Description is too long"),
   status: ProductStatusEnum,
+  likeCount: z.int().positive().default(0),
+  ratingCount: z.int().positive().default(0),
+  ratingAvg: z.number().min(0).max(5).default(0),
+  soldCount: z.int().positive().default(0),
   openGraphImageKey: z.string().nullable().default(null),
 });
 

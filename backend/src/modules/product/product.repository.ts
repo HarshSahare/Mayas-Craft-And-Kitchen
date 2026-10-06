@@ -21,6 +21,9 @@ export class ProductRepository {
     limit: number,
     cursor: ProductQueryCursorType | null,
     productTitle?: string,
+    startPrice?: number,
+    endPrice?: number,
+    rating?: number,
     isAdmin: boolean = false,
   ) {
     return this.prisma.product.findMany({
@@ -28,6 +31,12 @@ export class ProductRepository {
         deletedAt: null,
         ...(!isAdmin && { status: "ACTIVE" }),
         ...(productTitle && { title: { contains: productTitle } }),
+        ...(rating !== undefined && { ratingAvg: { gte: rating } }),
+
+        price: {
+          ...(startPrice !== undefined && { gte: startPrice }),
+          ...(endPrice !== undefined && { lte: endPrice }),
+        },
 
         ...(cursor !== null &&
           (sortBy === ProductSortByEnum.TITLE
@@ -62,28 +71,73 @@ export class ProductRepository {
                     },
                   ],
                 }
-              : {
-                  OR: [
-                    {
-                      createdAt: {
-                        [sortOrder === "asc" ? "gt" : "lt"]: cursor.createdAt,
+              : sortBy === ProductSortByEnum.LIKE
+                ? {
+                    OR: [
+                      {
+                        likeCount: {
+                          [sortOrder === "asc" ? "gt" : "lt"]: cursor.likeCount,
+                        },
                       },
-                    },
-                    {
-                      createdAt: cursor.createdAt,
-                      id: {
-                        lt: cursor.id,
-                      },
-                    },
-                  ],
-                })),
+                      { likeCount: cursor.likeCount, id: { lt: cursor.id } },
+                    ],
+                  }
+                : sortBy === ProductSortByEnum.RATING
+                  ? {
+                      OR: [
+                        {
+                          ratingAvg: {
+                            [sortOrder === "asc" ? "gt" : "lt"]:
+                              cursor.ratingAvg,
+                          },
+                        },
+                        { ratingAvg: cursor.ratingAvg, id: { lt: cursor.id } },
+                      ],
+                    }
+                  : sortBy === ProductSortByEnum.SOLD
+                    ? {
+                        OR: [
+                          {
+                            soldCount: {
+                              [sortOrder === "asc" ? "gt" : "lt"]:
+                                cursor.soldCount,
+                            },
+                          },
+                          {
+                            soldCount: cursor.soldCount,
+                            id: { lt: cursor.id },
+                          },
+                        ],
+                      }
+                    : {
+                        OR: [
+                          {
+                            createdAt: {
+                              [sortOrder === "asc" ? "gt" : "lt"]:
+                                cursor.createdAt,
+                            },
+                          },
+                          {
+                            createdAt: cursor.createdAt,
+                            id: {
+                              lt: cursor.id,
+                            },
+                          },
+                        ],
+                      })),
       },
       orderBy: [
         sortBy === ProductSortByEnum.TITLE
           ? { title: sortOrder }
           : sortBy === ProductSortByEnum.PRICE
             ? { price: sortOrder }
-            : { createdAt: sortOrder },
+            : sortBy === ProductSortByEnum.LIKE
+              ? { likeCount: sortOrder }
+              : sortBy === ProductSortByEnum.RATING
+                ? { ratingAvg: sortOrder }
+                : sortBy === ProductSortByEnum.SOLD
+                  ? { soldCount: sortOrder }
+                  : { createdAt: sortOrder },
         { id: "desc" },
       ],
       take: limit,
@@ -95,6 +149,10 @@ export class ProductRepository {
         description: true,
         openGraphImageKey: true,
         createdAt: true,
+        likeCount: true,
+        soldCount: true,
+        ratingCount: true,
+        ratingAvg: true,
       },
     });
   }
