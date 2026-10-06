@@ -10,6 +10,10 @@ model Product {
   title             String
   description       String
   price             Int
+  soldCount         Int                  @default(0)
+  likeCount         Int                  @default(0)
+  ratingCount       Int                  @default(0)
+  ratingAvg         Int                  @default(0)
   status            ProductStatus        @default(DRAFT)
   images            ProductImage[]
   highlights        ProductHighlight[]
@@ -22,6 +26,7 @@ model Product {
   createdAt         DateTime             @default(now())
   updatedAt         DateTime             @updatedAt
   deletedAt         DateTime?
+  likes             ProductLike[]
 
   @@index([status])
   @@index([createdAt])
@@ -89,4 +94,15 @@ model ProductDeliveryInfo {
   description String
   productId   String  @unique @db.Uuid
   product     Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model ProductLike {
+  productId String   @db.Uuid
+  userId    String   @db.Uuid
+  createdAt DateTime @default(now())
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([productId, userId])
+  @@index([userId])
 }

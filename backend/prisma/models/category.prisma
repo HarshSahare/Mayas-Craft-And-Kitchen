@@ -27,12 +27,3 @@ model CategoryItem {
     @@index([productId])
     @@index([categoryId, createdAt, productId])
 }
-
-model DeliveryRecipient {
-    id          String   @id @default(uuid(7)) @db.Uuid
-    name        String
-    phoneNumber String
-    address     String
-    latitude    Decimal?
-    longitude   Decimal?
-}
