@@ -1,4 +1,5 @@
 import z from "zod";
+import { SortOrder } from "..";
 
 export const ProductSortByEnum = z
   .enum(["title", "price", "rating", "like", "sold", "createdAt"])
@@ -14,8 +15,12 @@ export const ProductQueryRequestDto = z.object({
     .pipe(z.number().min(0).max(5))
     .optional(),
   sortBy: ProductSortByEnum,
-  sortOrder: z.enum(["asc", "desc"]).default("asc"),
-  limit: z.int().min(0).max(20).default(10),
+  sortOrder: SortOrder.default("asc"),
+  limit: z
+    .string()
+    .default("10")
+    .transform(Number)
+    .pipe(z.int().min(1).max(20)),
   cursor: z.string().nullable().default(null),
 });
 
