@@ -6,6 +6,7 @@ import {
   ProductCategoryRelationRequestDataDto,
   ProductDeliveryInfoRequestDataDto,
   ProductDetailsRequestDataDto,
+  ProductDiscountRequestDataDto,
   ProductHighLightsDataRequestDto,
   productIdParamDto,
   ProductImagesRequestDataDto,
@@ -166,4 +167,26 @@ export class ProductController {
     await this.service.deleteCategories(id);
     res.status(200).json(successResponse("Successfully Deleted", null));
   };
+
+  addDiscount = async (req: Request, res: Response) => {
+    const { id } = productIdParamDto.parse(req.params);
+    const parameter = ProductDiscountRequestDataDto.parse(req.body);
+    await this.service.addToDiscount(id, parameter.discountId);
+    res.status(200).json(successResponse("Successfully Added", null));
+  };
+
+  updateDiscount = async (req: Request, res: Response) => {
+    const { id } = productIdParamDto.parse(req.params);
+    const parameter = ProductDiscountRequestDataDto.parse(req.body);
+    await this.service.updateDiscount(id, parameter.discountId);
+    res.status(200).json(successResponse("Successfully Added", null));
+  };
+
+  removeDiscount = async (req: Request, res: Response) => {
+    const { id } = productIdParamDto.parse(req.params);
+    await this.service.removeDiscount(id);
+    res.status(200).json(successResponse("Successfully Added", null));
+  };
+
+ 
 }

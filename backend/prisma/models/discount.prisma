@@ -1,0 +1,17 @@
+enum DiscountType {
+    FIXED
+    PERCENTAGE
+}
+
+model Discount {
+    id         String       @id @default(uuid(7)) @db.Uuid
+    name       String
+    type       DiscountType
+    value      Float
+    startDate  DateTime     @default(now())
+    endDate    DateTime?
+    products   Product[]
+    categories Category[]
+    createdAt  DateTime     @default(now())
+    updatedAt  DateTime     @updatedAt
+}

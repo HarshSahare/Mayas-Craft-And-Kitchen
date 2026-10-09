@@ -20,6 +20,8 @@ model Product {
   options           ProductOption[]
   details           ProductDetail[]
   deliveryInfo      ProductDeliveryInfo?
+  discountId        String?              @db.Uuid
+  discount          Discount?            @relation(fields: [discountId], references: [id], onDelete: SetNull)
   categories        CategoryItem[]
   createdBy         String               @db.Uuid
   updatedBy         String?              @db.Uuid

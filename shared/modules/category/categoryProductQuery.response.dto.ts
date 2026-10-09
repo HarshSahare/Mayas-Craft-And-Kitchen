@@ -8,6 +8,7 @@ const products = z.object({
   openGraphImageKey: z.string().nullable(),
   description: z.string(),
   price: z.int(),
+  newPrice: z.int().min(0).optional(),
   likeCount: z.int().positive(),
   ratingCount: z.int().positive(),
   ratingAvg: z.int().positive().min(0).max(5),

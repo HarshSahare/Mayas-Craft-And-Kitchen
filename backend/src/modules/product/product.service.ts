@@ -2,7 +2,6 @@ import { ProductRepository } from "./product.repository";
 import { ApiError } from "../../utils/apiError";
 import { productEntityToDto } from "./product.mapper";
 import {
-  ProductBasicData,
   ProductCategoriesRelationData,
   ProductDeliveryInfoData,
   ProductDetailData,
@@ -39,8 +38,15 @@ export class ProductService {
       throw new ApiError("Product Not found", "Product Not Found", 404);
   }
 
+  private async checkDiscountExist(id: string) {
+    const discount = await this.repository.getDiscountById(id);
+    if (discount === null)
+      throw new ApiError("DISCOUNT_NOT_FOUND", "Discount Not Found", 404);
+  }
+
   async getProductById(id: string): Promise<GetProductByIdResponseType> {
     const product = await this.repository.getProductById(id);
+
     if (!product)
       throw new ApiError("PRODUCT_NOT_FOUND", "Product Not Found", 404);
 
@@ -309,7 +315,28 @@ export class ProductService {
     );
 
     const hasMore = result.length > data.limit;
-    const products = result.slice(0, data.limit);
+    const products = result.slice(0, data.limit).map((p) => {
+      let newPrice: undefined | number = undefined;
+
+      if (p.discount !== null) {
+        if (p.discount.type === "FIXED") newPrice = p.price - p.discount.value;
+        else
+          newPrice = p.price - Math.round((p.discount.value / 100) * p.price);
+      }
+
+      return {
+        id: p.id,
+        title: p.title,
+        newPrice: newPrice,
+        description: p.description,
+        openGraphImageKey: p.openGraphImageKey,
+        price: p.price,
+        likeCount: p.likeCount,
+        soldCount: p.soldCount,
+        ratingAvg: p.ratingAvg,
+        ratingCount: p.ratingCount,
+      };
+    });
     const lastProduct = result[result.length - 1];
     const nextCursor =
       hasMore && lastProduct
@@ -326,18 +353,46 @@ export class ProductService {
 
     return {
       hasMore,
-      products: products.map((p) => ({
-        id: p.id,
-        title: p.title,
-        description: p.description,
-        openGraphImageKey: p.openGraphImageKey,
-        price: p.price,
-        likeCount: p.likeCount,
-        soldCount: p.soldCount,
-        ratingAvg: p.ratingAvg,
-        ratingCount: p.ratingCount,
-      })),
+      products,
       nextCursor,
     };
   }
+
+  async addToDiscount(productId: string, discountId: string) {
+    await this.checkDiscountExist(discountId);
+    const discount = await this.repository.addDiscount(productId, discountId);
+    if (discount.length === 0)
+      throw new ApiError(
+        "ERROR_WHILE_ADDING",
+        "Make sure that discount and product exist and the product does not have a discount already",
+        400,
+      );
+  }
+
+  async updateDiscount(productId: string, discountId: string) {
+    await this.checkDiscountExist(productId);
+    const discount = await this.repository.updateDiscount(
+      productId,
+      discountId,
+    );
+    if (discount.length === 0)
+      throw new ApiError(
+        "ERROR_WHILE_UPDATING",
+        "Make sure that discount and product exist and the product does not have a discount already",
+        400,
+      );
+  }
+
+  async removeDiscount(productId: string) {
+    await this.checkDiscountExist(productId);
+    const discount = await this.repository.removeDiscount(productId);
+    if (discount.length === 0)
+      throw new ApiError(
+        "ERROR_WHILE_REMOVING",
+        "Make sure that product exist",
+        400,
+      );
+  }
+
+ 
 }

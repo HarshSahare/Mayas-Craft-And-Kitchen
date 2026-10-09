@@ -1,15 +1,17 @@
 model Category {
-    id        String         @id @default(uuid(7)) @db.Uuid
-    name      String
-    parentId  String?        @db.Uuid
-    parent    Category?      @relation("CategoryHierarchy", fields: [parentId], references: [id])
-    children  Category[]     @relation("CategoryHierarchy")
-    products  CategoryItem[]
-    createdAt DateTime       @default(now())
-    updatedAt DateTime       @updatedAt
-    deletedAt DateTime?
-    createdBy String         @db.Uuid
-    updatedBy String?        @db.Uuid
+    id         String         @id @default(uuid(7)) @db.Uuid
+    name       String
+    parentId   String?        @db.Uuid
+    parent     Category?      @relation("CategoryHierarchy", fields: [parentId], references: [id])
+    children   Category[]     @relation("CategoryHierarchy")
+    products   CategoryItem[]
+    discountId String?        @db.Uuid
+    discount   Discount?      @relation(fields: [discountId], references: [id], onDelete: SetNull)
+    createdAt  DateTime       @default(now())
+    updatedAt  DateTime       @updatedAt
+    deletedAt  DateTime?
+    createdBy  String         @db.Uuid
+    updatedBy  String?        @db.Uuid
 
     @@index([parentId])
 }

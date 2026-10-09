@@ -1,4 +1,4 @@
-import { PrismaClient } from "../../generated/prisma/client";
+import { Prisma, PrismaClient } from "../../generated/prisma/client";
 import { ApiError } from "../../utils/apiError";
 import {
   ProductBasicData,
@@ -153,6 +153,12 @@ export class ProductRepository {
         soldCount: true,
         ratingCount: true,
         ratingAvg: true,
+        discount: {
+          select: {
+            type: true,
+            value: true,
+          },
+        },
       },
     });
   }
@@ -165,6 +171,26 @@ export class ProductRepository {
         ...(!isAdmin && { status: "ACTIVE" }),
       },
       include: {
+        discount: {
+          where: {
+            OR: [
+              {
+                endDate: {
+                  gt: new Date(),
+                },
+              },
+              {
+                endDate: null,
+              },
+            ],
+          },
+          select: {
+            name: true,
+            type: true,
+            value: true,
+            id: true,
+          },
+        },
         images: {
           where: {
             deletedAt: null,
@@ -205,6 +231,20 @@ export class ProductRepository {
               select: {
                 id: true,
                 name: true,
+                discount: {
+                  where: {
+                    OR: [
+                      {
+                        endDate: {
+                          gt: new Date(),
+                        },
+                      },
+                      {
+                        endDate: null,
+                      },
+                    ],
+                  },
+                },
               },
             },
           },
@@ -561,4 +601,85 @@ export class ProductRepository {
       where: { productId: productId },
     });
   }
+
+  async addDiscount(productId: string, discountId: string) {
+    return this.prisma.product.updateManyAndReturn({
+      where: {
+        id: productId,
+        deletedAt: null,
+        OR: [
+          { discountId: null },
+          { discountId: discountId },
+          {
+            discount: {
+              endDate: {
+                lt: new Date(),
+              },
+            },
+          },
+        ],
+      },
+      data: {
+        discountId: discountId,
+      },
+      select: {
+        id: true,
+      },
+    });
+  }
+
+  async updateDiscount(productId: string, discountId: string) {
+    return this.prisma.product.updateManyAndReturn({
+      where: {
+        id: productId,
+        deletedAt: null,
+        OR: [
+          { discountId: null },
+          { discountId: discountId },
+          {
+            discount: {
+              endDate: {
+                lt: new Date(),
+              },
+            },
+          },
+        ],
+      },
+      data: {
+        discountId: discountId,
+      },
+      select: {
+        id: true,
+      },
+    });
+  }
+
+  async removeDiscount(productId: string) {
+    return this.prisma.product.updateManyAndReturn({
+      where: {
+        id: productId,
+        deletedAt: null,
+        discountId: { not: null },
+      },
+      data: {
+        discountId: null,
+      },
+      select: {
+        id: true,
+      },
+    });
+  }
+
+  async getDiscountById(id: string) {
+    return this.prisma.discount.findUnique({
+      where: {
+        id: id,
+      },
+      select: {
+        id: true,
+      },
+    });
+  }
+
+  
 }

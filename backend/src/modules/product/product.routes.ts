@@ -34,4 +34,9 @@ router.post("/:id/categories", productController.addCategory);
 router.put("/:id/categories", productController.updateCategory);
 router.delete("/:id/categories", productController.deleteCategory);
 
+router.post("/:id/discount", productController.addDiscount);
+router.put("/:id/discount", productController.updateCategory);
+router.delete("/:id/discount", productController.removeDiscount);
+
+
 export default router;

@@ -20,6 +20,10 @@
     "./modules/category": {
       "types": "./dist/modules/category/index.d.ts",
       "default": "./dist/modules/category/index.js"
+    },
+    "./modules/discount": {
+      "types": "./dist/modules/discount/index.d.ts",
+      "default": "./dist/modules/discount/index.js"
     }
   },
   "private": "true",

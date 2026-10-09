@@ -4,6 +4,7 @@ import {
 } from "shared/modules/product";
 import { Prisma } from "../../generated/prisma/client";
 import { env } from "../../config/env";
+import { DiscountType } from "../discount/discount.types";
 
 type ProductWithRelations = Prisma.ProductGetPayload<{
   include: {
@@ -20,6 +21,14 @@ type ProductWithRelations = Prisma.ProductGetPayload<{
             name: true;
           };
         };
+      };
+    };
+    discount: {
+      select: {
+        name: true;
+        type: true;
+        value: true;
+        id: true;
       };
     };
   };
@@ -93,6 +102,19 @@ const productCategoriesEntityToDto = (
   return ids;
 };
 
+const calculateDiscountedPrice = (data: ProductWithRelations) => {
+  if (data.discount === null) return undefined;
+
+  const type = data.discount.type as DiscountType;
+  const value = data.discount.value;
+
+  if (type === "FIXED") {
+    return Math.max(0, data.price - value);
+  }
+
+  return Math.max(0, data.price - Math.round((value / 100) * data.price));
+};
+
 export const productEntityToDto = (
   db_product: ProductWithRelations,
 ): GetProductByIdResponseType => {
@@ -103,6 +125,11 @@ export const productEntityToDto = (
     title: db_product.title,
     description: db_product.description,
     price: db_product.price,
+    newPrice: calculateDiscountedPrice(db_product),
+    discountId:
+      db_product.discountId !== null ? db_product.discountId : undefined,
+    discountName:
+      db_product.discount !== null ? db_product.discount.name : undefined,
     likeCount: db_product.likeCount,
     soldCount: db_product.soldCount,
     ratingCount: db_product.ratingCount,
