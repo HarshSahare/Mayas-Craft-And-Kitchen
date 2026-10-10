@@ -354,4 +354,110 @@ export class CategoryRepository {
       take: limit,
     });
   }
+
+  async getCategoryById(id: string) {
+    return this.prisma.category.findUnique({
+      where: {
+        id: id,
+        deletedAt: null,
+      },
+      select: {
+        id: true,
+        name: true,
+        parent: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+        discount: {
+          select: {
+            id: true,
+            name: true,
+            type: true,
+            value: true,
+          },
+        },
+      },
+    });
+  }
+
+  async addDiscount(categoryId: string, discountId: string) {
+    return this.prisma.category.updateManyAndReturn({
+      where: {
+        id: categoryId,
+        deletedAt: null,
+        OR: [
+          { discountId: null },
+          { discountId: discountId },
+          {
+            discount: {
+              endDate: {
+                lt: new Date(),
+              },
+            },
+          },
+        ],
+      },
+      data: {
+        discountId: discountId,
+      },
+      select: {
+        id: true,
+      },
+    });
+  }
+
+  async updateDiscount(categoryId: string, discountId: string) {
+    return this.prisma.category.updateManyAndReturn({
+      where: {
+        id: categoryId,
+        deletedAt: null,
+        OR: [
+          { discountId: null },
+          { discountId: discountId },
+          {
+            discount: {
+              endDate: {
+                lt: new Date(),
+              },
+            },
+          },
+        ],
+      },
+      data: {
+        discountId: discountId,
+      },
+      select: {
+        id: true,
+      },
+    });
+  }
+
+  async removeDiscount(categoryId: string) {
+    return this.prisma.product.updateManyAndReturn({
+      where: {
+        id: categoryId,
+        deletedAt: null,
+        discountId: { not: null },
+      },
+      data: {
+        discountId: null,
+      },
+      select: {
+        id: true,
+      },
+    });
+  }
+
+  async getDiscountById(id: string) {
+    return this.prisma.discount.findUnique({
+      where: {
+        id: id,
+      },
+      select: {
+        id: true,
+      },
+    });
+  }
 }

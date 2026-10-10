@@ -6,3 +6,5 @@ export * from "./categoryQuery.response.dto";
 export * from "./categoryData.request.dto";
 export * from "./categoryData.response.dto";
 export * from "./categoryProductData.dto";
+export * from "./categoryProductDiscountData.request.dto";
+export * from "./getCategoryByIdData.response.dto";

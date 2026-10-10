@@ -6,6 +6,7 @@ import {
   CategoryProductQueryResponseType,
   CategoryQueryRequestType,
   CategoryQueryResponseType,
+  getCategoryByIdResponseType,
 } from "shared/modules/category";
 import { ApiError } from "../../utils/apiError";
 import { CategoryRepository } from "./category.repository";
@@ -43,6 +44,12 @@ export class CategoryService {
       throw new ApiError("PRODUCT_NOT_FOUND", "Product not found", 404);
   }
 
+  private async checkDiscountExist(id: string) {
+    const discount = await this.repo.getDiscountById(id);
+    if (discount === null)
+      throw new ApiError("DISCOUNT_NOT_FOUND", "Discount Not Found", 404);
+  }
+
   async createCategory(
     data: CategoryDataRequestType,
   ): Promise<CategoryDataResponseType> {
@@ -51,6 +58,14 @@ export class CategoryService {
       this.createdBy,
       data.parentId,
     );
+  }
+
+  async getCategoryById(id: string): Promise<getCategoryByIdResponseType> {
+    const category = await this.repo.getCategoryById(id);
+    if (!category) {
+      throw new ApiError("INVALID_ID", "Invalid Id", 409);
+    }
+    return category;
   }
 
   async updateCategory(id: string, data: CategoryDataRequestType) {
@@ -203,5 +218,37 @@ export class CategoryService {
       categories,
       nextCursor: null,
     };
+  }
+
+  async addToDiscount(categoryId: string, discountId: string) {
+    await this.checkDiscountExist(discountId);
+    const discount = await this.repo.addDiscount(categoryId, discountId);
+    if (discount.length === 0)
+      throw new ApiError(
+        "ERROR_WHILE_ADDING",
+        "Make sure that discount and product exist and the category exists and does not have a discount already",
+        400,
+      );
+  }
+
+  async updateDiscount(categoryId: string, discountId: string) {
+    await this.checkDiscountExist(discountId);
+    const discount = await this.repo.updateDiscount(categoryId, discountId);
+    if (discount.length === 0)
+      throw new ApiError(
+        "ERROR_WHILE_UPDATING",
+        "Make sure that discount and product exist and the category exists and does not have a discount already",
+        400,
+      );
+  }
+
+  async removeDiscount(categoryId: string) {
+    const discount = await this.repo.removeDiscount(categoryId);
+    if (discount.length === 0)
+      throw new ApiError(
+        "ERROR_WHILE_REMOVING",
+        "Make sure that product exist and has a discount on it",
+        400,
+      );
   }
 }
