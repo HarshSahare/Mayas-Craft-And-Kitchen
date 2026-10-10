@@ -315,35 +315,27 @@ export class ProductService {
     );
 
     const hasMore = result.length > data.limit;
-    const products = result.slice(0, data.limit).map((p) => {
-      let newPrice: undefined | number = undefined;
+    const page = result.slice(0, data.limit);
+    const products = page.map((p) => ({
+      id: p.id,
+      title: p.title,
+      price: p.price,
+      newPrice: p.newPrice,
+      description: p.description,
+      openGraphImageKey: p.openGraphImageKey,
+      likeCount: p.likeCount,
+      soldCount: p.soldCount,
+      ratingAvg: p.ratingAvg,
+      ratingCount: p.ratingCount,
+    }));
 
-      if (p.discount !== null) {
-        if (p.discount.type === "FIXED") newPrice = p.price - p.discount.value;
-        else
-          newPrice = p.price - Math.round((p.discount.value / 100) * p.price);
-      }
-
-      return {
-        id: p.id,
-        title: p.title,
-        newPrice: newPrice,
-        description: p.description,
-        openGraphImageKey: p.openGraphImageKey,
-        price: p.price,
-        likeCount: p.likeCount,
-        soldCount: p.soldCount,
-        ratingAvg: p.ratingAvg,
-        ratingCount: p.ratingCount,
-      };
-    });
-    const lastProduct = result[result.length - 1];
+    const lastProduct = page[page.length - 1];
     const nextCursor =
       hasMore && lastProduct
         ? encodeCursor<ProductQueryCursorType>({
             id: lastProduct.id,
             title: lastProduct.title,
-            price: lastProduct.price,
+            price: lastProduct.newPrice,
             likeCount: lastProduct.likeCount,
             soldCount: lastProduct.soldCount,
             ratingAvg: lastProduct.ratingAvg,
@@ -370,7 +362,7 @@ export class ProductService {
   }
 
   async updateDiscount(productId: string, discountId: string) {
-    await this.checkDiscountExist(productId);
+    await this.checkDiscountExist(discountId);
     const discount = await this.repository.updateDiscount(
       productId,
       discountId,
@@ -384,15 +376,12 @@ export class ProductService {
   }
 
   async removeDiscount(productId: string) {
-    await this.checkDiscountExist(productId);
     const discount = await this.repository.removeDiscount(productId);
     if (discount.length === 0)
       throw new ApiError(
         "ERROR_WHILE_REMOVING",
-        "Make sure that product exist",
+        "Make sure that product exist or the product have a discount",
         400,
       );
   }
-
- 
 }

@@ -7,6 +7,7 @@ import {
   ProductDetailData,
   ProductHighlightData,
   ProductImageData,
+  ProductListRow,
   ProductOptionData,
   ProductQueryCursorType,
   ProductSortByEnum,
@@ -25,145 +26,108 @@ export class ProductRepository {
     endPrice?: number,
     rating?: number,
     isAdmin: boolean = false,
-  ) {
-    return this.prisma.product.findMany({
-      where: {
-        deletedAt: null,
-        ...(!isAdmin && { status: "ACTIVE" }),
-        ...(productTitle && { title: { contains: productTitle } }),
-        ...(rating !== undefined && { ratingAvg: { gte: rating } }),
+  ): Promise<ProductListRow[]> {
+    const dir = sortOrder === "asc" ? Prisma.sql`ASC` : Prisma.sql`DESC`;
+    const cmp = sortOrder === "asc" ? Prisma.sql`>` : Prisma.sql`<`;
 
-        price: {
-          ...(startPrice !== undefined && { gte: startPrice }),
-          ...(endPrice !== undefined && { lte: endPrice }),
-        },
+    const sort = (() => {
+      switch (sortBy) {
+        case ProductSortByEnum.TITLE:
+          return { col: Prisma.sql`"title"`, value: cursor?.title };
+        case ProductSortByEnum.PRICE:
+          return { col: Prisma.sql`"newPrice"`, value: cursor?.price };
+        case ProductSortByEnum.LIKE:
+          return { col: Prisma.sql`"likeCount"`, value: cursor?.likeCount };
+        case ProductSortByEnum.RATING:
+          return { col: Prisma.sql`"ratingAvg"`, value: cursor?.ratingAvg };
+        case ProductSortByEnum.SOLD:
+          return { col: Prisma.sql`"soldCount"`, value: cursor?.soldCount };
+        default:
+          return { col: Prisma.sql`"createdAt"`, value: cursor?.createdAt };
+      }
+    })();
 
-        ...(cursor !== null &&
-          (sortBy === ProductSortByEnum.TITLE
-            ? {
-                OR: [
-                  {
-                    title: {
-                      [sortOrder === "asc" ? "gt" : "lt"]: cursor.title,
-                    },
-                  },
-                  {
-                    title: cursor.title,
-                    id: {
-                      lt: cursor.id,
-                    },
-                  },
-                ],
-              }
-            : sortBy === ProductSortByEnum.PRICE
-              ? {
-                  OR: [
-                    {
-                      price: {
-                        [sortOrder === "asc" ? "gt" : "lt"]: cursor.price,
-                      },
-                    },
-                    {
-                      price: cursor.price,
-                      id: {
-                        lt: cursor.id,
-                      },
-                    },
-                  ],
-                }
-              : sortBy === ProductSortByEnum.LIKE
-                ? {
-                    OR: [
-                      {
-                        likeCount: {
-                          [sortOrder === "asc" ? "gt" : "lt"]: cursor.likeCount,
-                        },
-                      },
-                      { likeCount: cursor.likeCount, id: { lt: cursor.id } },
-                    ],
-                  }
-                : sortBy === ProductSortByEnum.RATING
-                  ? {
-                      OR: [
-                        {
-                          ratingAvg: {
-                            [sortOrder === "asc" ? "gt" : "lt"]:
-                              cursor.ratingAvg,
-                          },
-                        },
-                        { ratingAvg: cursor.ratingAvg, id: { lt: cursor.id } },
-                      ],
-                    }
-                  : sortBy === ProductSortByEnum.SOLD
-                    ? {
-                        OR: [
-                          {
-                            soldCount: {
-                              [sortOrder === "asc" ? "gt" : "lt"]:
-                                cursor.soldCount,
-                            },
-                          },
-                          {
-                            soldCount: cursor.soldCount,
-                            id: { lt: cursor.id },
-                          },
-                        ],
-                      }
-                    : {
-                        OR: [
-                          {
-                            createdAt: {
-                              [sortOrder === "asc" ? "gt" : "lt"]:
-                                cursor.createdAt,
-                            },
-                          },
-                          {
-                            createdAt: cursor.createdAt,
-                            id: {
-                              lt: cursor.id,
-                            },
-                          },
-                        ],
-                      })),
-      },
-      orderBy: [
-        sortBy === ProductSortByEnum.TITLE
-          ? { title: sortOrder }
-          : sortBy === ProductSortByEnum.PRICE
-            ? { price: sortOrder }
-            : sortBy === ProductSortByEnum.LIKE
-              ? { likeCount: sortOrder }
-              : sortBy === ProductSortByEnum.RATING
-                ? { ratingAvg: sortOrder }
-                : sortBy === ProductSortByEnum.SOLD
-                  ? { soldCount: sortOrder }
-                  : { createdAt: sortOrder },
-        { id: "desc" },
-      ],
-      take: limit,
-      select: {
-        ...(isAdmin && { status: true }),
-        id: true,
-        title: true,
-        price: true,
-        description: true,
-        openGraphImageKey: true,
-        createdAt: true,
-        likeCount: true,
-        soldCount: true,
-        ratingCount: true,
-        ratingAvg: true,
-        discount: {
-          select: {
-            type: true,
-            value: true,
-          },
-        },
-      },
-    });
+    const conditions: Prisma.Sql[] = [Prisma.sql`"deletedAt" IS NULL`];
+    if (!isAdmin) conditions.push(Prisma.sql`"status" = 'ACTIVE'`);
+    if (productTitle)
+      conditions.push(
+        Prisma.sql`position(${productTitle}::text in "title") > 0`,
+      );
+    if (rating !== undefined)
+      conditions.push(Prisma.sql`"ratingAvg" >= ${rating}`);
+    if (startPrice !== undefined)
+      conditions.push(Prisma.sql`"newPrice" >= ${startPrice}`);
+    if (endPrice !== undefined)
+      conditions.push(Prisma.sql`"newPrice" <= ${endPrice}`);
+    if (cursor !== null) {
+      conditions.push(Prisma.sql`(
+      ${sort.col} ${cmp} ${sort.value}
+      OR (${sort.col} = ${sort.value} AND "id" < ${cursor.id}::uuid)
+    )`);
+    }
+
+    // price after applying one discount row `d` to product `p`
+    const discounted = Prisma.sql`(
+    CASE WHEN d."type" = 'FIXED'
+      THEN GREATEST(0, p."price" - d."value")
+      ELSE GREATEST(0, p."price" - ROUND((d."value"::numeric / 100) * p."price"))
+    END
+  )`;
+    const isActive = Prisma.sql`
+    d."startDate" <= now() AND (d."endDate" IS NULL OR d."endDate" > now())
+  `;
+
+    return this.prisma.$queryRaw<ProductListRow[]>(Prisma.sql`
+    WITH priced AS (
+      SELECT
+        p.*,
+        COALESCE(pd.new_price, cd.new_price, p."price")::int AS "newPrice"
+      FROM "Product" p
+      -- 1) the product's own discount wins
+      LEFT JOIN LATERAL (
+        SELECT ${discounted} AS new_price
+        FROM "Discount" d
+        WHERE d."id" = p."discountId" AND ${isActive}
+      ) pd ON true
+      -- 2) otherwise the best category discount (lowest resulting price)
+      LEFT JOIN LATERAL (
+        SELECT MIN(${discounted}) AS new_price
+        FROM "CategoryItem" ci
+        JOIN "Category" c ON c."id" = ci."categoryId" AND c."deletedAt" IS NULL
+        JOIN "Discount" d ON d."id" = c."discountId"
+        WHERE ci."productId" = p."id"
+          AND ci."deletedAt" IS NULL
+          AND pd.new_price IS NULL
+          AND ${isActive}
+      ) cd ON true
+    )
+    SELECT
+      "id", "title", "description", "price", "newPrice",
+      "openGraphImageKey", "createdAt",
+      "likeCount", "soldCount", "ratingCount", "ratingAvg"
+      ${isAdmin ? Prisma.sql`, "status"` : Prisma.empty}
+    FROM priced
+    WHERE ${Prisma.join(conditions, " AND ")}
+    ORDER BY ${sort.col} ${dir}, "id" DESC
+    LIMIT ${limit}
+  `);
   }
 
   async getProductById(productId: string, isAdmin: boolean = false) {
+    const now = new Date();
+
+    const activeDiscountWhere = {
+      startDate: { lte: now },
+      OR: [{ endDate: null }, { endDate: { gt: now } }],
+    };
+
+    const discountSelect = {
+      id: true,
+      name: true,
+      type: true,
+      value: true,
+    } as const;
+
     return this.prisma.product.findUnique({
       where: {
         id: productId,
@@ -171,79 +135,28 @@ export class ProductRepository {
         ...(!isAdmin && { status: "ACTIVE" }),
       },
       include: {
-        discount: {
-          where: {
-            OR: [
-              {
-                endDate: {
-                  gt: new Date(),
-                },
-              },
-              {
-                endDate: null,
-              },
-            ],
-          },
-          select: {
-            name: true,
-            type: true,
-            value: true,
-            id: true,
-          },
-        },
+        discount: { where: activeDiscountWhere, select: discountSelect },
         images: {
-          where: {
-            deletedAt: null,
-          },
-          orderBy: {
-            displayOrder: "asc",
-          },
+          where: { deletedAt: null },
+          orderBy: { displayOrder: "asc" },
         },
-        highlights: {
-          orderBy: {
-            displayOrder: "asc",
-          },
-        },
-        details: {
-          orderBy: {
-            displayOrder: "asc",
-          },
-        },
+        highlights: { orderBy: { displayOrder: "asc" } },
+        details: { orderBy: { displayOrder: "asc" } },
         deliveryInfo: true,
         options: {
-          orderBy: {
-            displayOrder: "asc",
-          },
-          include: {
-            values: {
-              orderBy: {
-                displayOrder: "asc",
-              },
-            },
-          },
+          orderBy: { displayOrder: "asc" },
+          include: { values: { orderBy: { displayOrder: "asc" } } },
         },
         categories: {
-          where: {
-            deletedAt: null,
-          },
+          where: { deletedAt: null, category: { deletedAt: null } },
           select: {
             category: {
               select: {
                 id: true,
                 name: true,
                 discount: {
-                  where: {
-                    OR: [
-                      {
-                        endDate: {
-                          gt: new Date(),
-                        },
-                      },
-                      {
-                        endDate: null,
-                      },
-                    ],
-                  },
+                  where: activeDiscountWhere,
+                  select: discountSelect,
                 },
               },
             },
@@ -680,6 +593,4 @@ export class ProductRepository {
       },
     });
   }
-
-  
 }

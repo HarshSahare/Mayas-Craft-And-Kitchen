@@ -86,3 +86,18 @@ export const ProductQueryCursor = z.object({
 });
 
 export type ProductQueryCursorType = z.infer<typeof ProductQueryCursor>;
+
+export type ProductListRow = {
+  id: string;
+  title: string;
+  description: string;
+  price: number;
+  newPrice: number;
+  openGraphImageKey: string | null;
+  createdAt: Date;
+  likeCount: number;
+  soldCount: number;
+  ratingCount: number;
+  ratingAvg: number;
+  status?: string;
+};

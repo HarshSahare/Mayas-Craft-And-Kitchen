@@ -21,3 +21,18 @@ export const CategoryProductCursorSchema = z.object({
 export type CategoryProductCursorType = z.infer<
   typeof CategoryProductCursorSchema
 >;
+
+export type CategoryProductRow = {
+  id: string;
+  title: string;
+  description: string;
+  price: number;
+  newPrice: number;
+  openGraphImageKey: string | null;
+  likeCount: number;
+  soldCount: number;
+  ratingCount: number;
+  ratingAvg: number;
+  createdAt: Date;
+  status?: string;
+};

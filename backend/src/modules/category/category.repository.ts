@@ -1,6 +1,10 @@
-import { PrismaClient } from "../../generated/prisma/client";
+import { Prisma, PrismaClient } from "../../generated/prisma/client";
 import { ProductSortByEnum } from "../product/product.types";
-import { CategoryCursorType, CategoryProductCursorType } from "./category.type";
+import {
+  CategoryCursorType,
+  CategoryProductCursorType,
+  CategoryProductRow,
+} from "./category.type";
 
 export class CategoryRepository {
   constructor(private prisma: PrismaClient) {}
@@ -118,165 +122,111 @@ export class CategoryRepository {
     endPrice?: number,
     rating?: number,
     isAdmin: boolean = false,
-  ) {
-    return this.prisma.categoryItem.findMany({
-      where: {
-        categoryId: id,
-        deletedAt: null,
+  ): Promise<CategoryProductRow[]> {
+    const dir = sortOrder === "asc" ? Prisma.sql`ASC` : Prisma.sql`DESC`;
+    const cmp = sortOrder === "asc" ? Prisma.sql`>` : Prisma.sql`<`;
 
-        product: {
-          deletedAt: null,
-          ...(!isAdmin && { status: "ACTIVE" }),
+    const sort = (() => {
+      switch (sortBy) {
+        case ProductSortByEnum.TITLE:
+          return {
+            col: Prisma.sql`"title"`,
+            value: Prisma.sql`${cursor?.title}`,
+          };
+        case ProductSortByEnum.PRICE:
+          return {
+            col: Prisma.sql`"newPrice"`,
+            value: Prisma.sql`${cursor?.price}`,
+          };
+        case ProductSortByEnum.LIKE:
+          return {
+            col: Prisma.sql`"likeCount"`,
+            value: Prisma.sql`${cursor?.likeCount}`,
+          };
+        case ProductSortByEnum.RATING:
+          return {
+            col: Prisma.sql`"ratingAvg"`,
+            value: Prisma.sql`${cursor?.ratingAvg}`,
+          };
+        case ProductSortByEnum.SOLD:
+          return {
+            col: Prisma.sql`"soldCount"`,
+            value: Prisma.sql`${cursor?.soldCount}`,
+          };
+        default:
+          return {
+            col: Prisma.sql`"addedAt"`,
+            value: Prisma.sql`${cursor?.createdAt}::timestamp`,
+          };
+      }
+    })();
 
-          ...(productTitle && {
-            title: {
-              contains: productTitle,
-            },
-          }),
+    const conditions: Prisma.Sql[] = [Prisma.sql`TRUE`];
+    if (!isAdmin) conditions.push(Prisma.sql`"status" = 'ACTIVE'`);
+    if (productTitle)
+      conditions.push(
+        Prisma.sql`position(${productTitle}::text in "title") > 0`,
+      );
+    if (rating !== undefined)
+      conditions.push(Prisma.sql`"ratingAvg" >= ${rating}`);
+    if (startPrice !== undefined)
+      conditions.push(Prisma.sql`"newPrice" >= ${startPrice}`);
+    if (endPrice !== undefined)
+      conditions.push(Prisma.sql`"newPrice" <= ${endPrice}`);
+    if (cursor !== null) {
+      conditions.push(Prisma.sql`(
+      ${sort.col} ${cmp} ${sort.value}
+      OR (${sort.col} = ${sort.value} AND "id" < ${cursor.id}::uuid)
+    )`);
+    }
 
-          ...(rating !== undefined && { ratingAvg: { gte: rating } }),
+    const discounted = Prisma.sql`(
+    CASE WHEN d."type" = 'FIXED'
+      THEN GREATEST(0, p."price" - d."value")
+      ELSE GREATEST(0, p."price" - ROUND((d."value"::numeric / 100) * p."price"))
+    END
+  )`;
+    const isActive = Prisma.sql`
+    d."startDate" <= now() AND (d."endDate" IS NULL OR d."endDate" > now())
+  `;
 
-          price: {
-            ...(startPrice !== undefined && { gte: startPrice }),
-            ...(endPrice !== undefined && { lte: endPrice }),
-          },
-
-          ...(cursor !== null &&
-            (sortBy === ProductSortByEnum.TITLE
-              ? {
-                  OR: [
-                    {
-                      title: {
-                        [sortOrder === "asc" ? "gt" : "lt"]: cursor.title,
-                      },
-                    },
-                    {
-                      title: cursor.title,
-                      id: {
-                        lt: cursor.id,
-                      },
-                    },
-                  ],
-                }
-              : sortBy === ProductSortByEnum.PRICE
-                ? {
-                    OR: [
-                      {
-                        price: {
-                          [sortOrder === "asc" ? "gt" : "lt"]: cursor.price,
-                        },
-                      },
-                      {
-                        price: cursor.price,
-                        id: {
-                          lt: cursor.id,
-                        },
-                      },
-                    ],
-                  }
-                : sortBy === ProductSortByEnum.LIKE
-                  ? {
-                      OR: [
-                        {
-                          likeCount: {
-                            [sortOrder === "asc" ? "gt" : "lt"]:
-                              cursor.likeCount,
-                          },
-                        },
-                        { likeCount: cursor.likeCount, id: { lt: cursor.id } },
-                      ],
-                    }
-                  : sortBy === ProductSortByEnum.RATING
-                    ? {
-                        OR: [
-                          {
-                            ratingAvg: {
-                              [sortOrder === "asc" ? "gt" : "lt"]:
-                                cursor.ratingAvg,
-                            },
-                          },
-                          {
-                            ratingAvg: cursor.ratingAvg,
-                            id: { lt: cursor.id },
-                          },
-                        ],
-                      }
-                    : sortBy === ProductSortByEnum.SOLD
-                      ? {
-                          OR: [
-                            {
-                              soldCount: {
-                                [sortOrder === "asc" ? "gt" : "lt"]:
-                                  cursor.soldCount,
-                              },
-                            },
-                            {
-                              soldCount: cursor.soldCount,
-                              id: { lt: cursor.id },
-                            },
-                          ],
-                        }
-                      : undefined)),
-        },
-
-        ...(cursor !== null &&
-          sortBy === ProductSortByEnum.CREATED_AT && {
-            OR: [
-              {
-                createdAt: {
-                  [sortOrder === "asc" ? "gt" : "lt"]: cursor.createdAt,
-                },
-              },
-              {
-                createdAt: cursor.createdAt,
-                productId: {
-                  lt: cursor.id,
-                },
-              },
-            ],
-          }),
-      },
-
-      orderBy: [
-        sortBy !== ProductSortByEnum.CREATED_AT
-          ? {
-              product:
-                sortBy === ProductSortByEnum.TITLE
-                  ? { title: sortOrder }
-                  : sortBy === ProductSortByEnum.PRICE
-                    ? { price: sortOrder }
-                    : sortBy === ProductSortByEnum.LIKE
-                      ? { likeCount: sortOrder }
-                      : sortBy === ProductSortByEnum.RATING
-                        ? {
-                            ratingAvg: sortOrder,
-                          }
-                        : { soldCount: sortOrder },
-            }
-          : { createdAt: sortOrder },
-        { productId: "desc" },
-      ],
-
-      take: limit,
-
-      select: {
-        createdAt: true,
-        product: {
-          select: {
-            ...(isAdmin && { status: true }),
-            id: true,
-            openGraphImageKey: true,
-            title: true,
-            description: true,
-            price: true,
-            likeCount: true,
-            soldCount: true,
-            ratingCount: true,
-            ratingAvg: true,
-          },
-        },
-      },
-    });
+    return this.prisma.$queryRaw<CategoryProductRow[]>(Prisma.sql`
+    WITH priced AS (
+      SELECT
+        p."id", p."title", p."description", p."price", p."openGraphImageKey",
+        p."likeCount", p."soldCount", p."ratingCount", p."ratingAvg", p."status",
+        ci."createdAt" AS "addedAt",
+        COALESCE(pd.new_price, cd.new_price, p."price")::int AS "newPrice"
+      FROM "CategoryItem" ci
+      JOIN "Product" p ON p."id" = ci."productId" AND p."deletedAt" IS NULL
+      LEFT JOIN LATERAL (
+        SELECT ${discounted} AS new_price
+        FROM "Discount" d
+        WHERE d."id" = p."discountId" AND ${isActive}
+      ) pd ON true
+      LEFT JOIN LATERAL (
+        SELECT MIN(${discounted}) AS new_price
+        FROM "CategoryItem" ci2
+        JOIN "Category" c ON c."id" = ci2."categoryId" AND c."deletedAt" IS NULL
+        JOIN "Discount" d ON d."id" = c."discountId"
+        WHERE ci2."productId" = p."id"
+          AND ci2."deletedAt" IS NULL
+          AND pd.new_price IS NULL
+          AND ${isActive}
+      ) cd ON true
+      WHERE ci."categoryId" = ${id}::uuid
+        AND ci."deletedAt" IS NULL
+    )
+    SELECT
+      "id", "title", "description", "price", "newPrice", "openGraphImageKey",
+      "likeCount", "soldCount", "ratingCount", "ratingAvg",
+      "addedAt" AS "createdAt"
+      ${isAdmin ? Prisma.sql`, "status"` : Prisma.empty}
+    FROM priced
+    WHERE ${Prisma.join(conditions, " AND ")}
+    ORDER BY ${sort.col} ${dir}, "id" DESC
+    LIMIT ${limit}
+  `);
   }
 
   async categoryExist(id: string) {

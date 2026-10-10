@@ -38,5 +38,4 @@ router.post("/:id/discount", productController.addDiscount);
 router.put("/:id/discount", productController.updateCategory);
 router.delete("/:id/discount", productController.removeDiscount);
 
-
 export default router;

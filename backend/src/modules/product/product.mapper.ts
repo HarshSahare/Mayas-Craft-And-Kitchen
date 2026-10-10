@@ -19,17 +19,15 @@ type ProductWithRelations = Prisma.ProductGetPayload<{
           select: {
             id: true;
             name: true;
+            discount: {
+              select: { id: true; name: true; type: true; value: true };
+            };
           };
         };
       };
     };
     discount: {
-      select: {
-        name: true;
-        type: true;
-        value: true;
-        id: true;
-      };
+      select: { id: true; name: true; type: true; value: true };
     };
   };
 }>;
@@ -102,22 +100,45 @@ const productCategoriesEntityToDto = (
   return ids;
 };
 
-const calculateDiscountedPrice = (data: ProductWithRelations) => {
-  if (data.discount === null) return undefined;
+type AppliedDiscount = {
+  id: string;
+  name: string;
+  type: string;
+  value: number;
+};
 
-  const type = data.discount.type as DiscountType;
-  const value = data.discount.value;
+const applyDiscount = (price: number, d: AppliedDiscount): number => {
+  if ((d.type as DiscountType) === "FIXED") {
+    return Math.max(0, price - d.value);
+  }
+  return Math.max(0, price - Math.round((d.value / 100) * price));
+};
 
-  if (type === "FIXED") {
-    return Math.max(0, data.price - value);
+// Product discount wins; otherwise the category discount with the lowest resulting price
+const resolveDiscount = (p: ProductWithRelations): AppliedDiscount | null => {
+  if (p.discount) return p.discount;
+
+  let best: AppliedDiscount | null = null;
+  let bestPrice = Infinity;
+
+  for (const item of p.categories) {
+    const d = item.category.discount;
+    if (!d) continue;
+    const candidate = applyDiscount(p.price, d);
+    if (candidate < bestPrice) {
+      best = d;
+      bestPrice = candidate;
+    }
   }
 
-  return Math.max(0, data.price - Math.round((value / 100) * data.price));
+  return best;
 };
 
 export const productEntityToDto = (
   db_product: ProductWithRelations,
 ): GetProductByIdResponseType => {
+  const discount = resolveDiscount(db_product);
+
   const product = {
     id: db_product.id,
     status: db_product.status as ProductStatus,
@@ -125,11 +146,11 @@ export const productEntityToDto = (
     title: db_product.title,
     description: db_product.description,
     price: db_product.price,
-    newPrice: calculateDiscountedPrice(db_product),
-    discountId:
-      db_product.discountId !== null ? db_product.discountId : undefined,
-    discountName:
-      db_product.discount !== null ? db_product.discount.name : undefined,
+    newPrice: discount
+      ? applyDiscount(db_product.price, discount)
+      : db_product.price,
+    discountId: discount?.id,
+    discountName: discount?.name,
     likeCount: db_product.likeCount,
     soldCount: db_product.soldCount,
     ratingCount: db_product.ratingCount,

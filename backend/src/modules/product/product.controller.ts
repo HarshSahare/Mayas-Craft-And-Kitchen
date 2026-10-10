@@ -187,6 +187,4 @@ export class ProductController {
     await this.service.removeDiscount(id);
     res.status(200).json(successResponse("Successfully Added", null));
   };
-
- 
 }

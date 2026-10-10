@@ -83,35 +83,37 @@ export class CategoryService {
     );
 
     const hasMore = result.length > data.limit;
-    const products = result.slice(0, data.limit);
-    const lastProduct = products[products.length - 1];
+    const rawProduct = result.slice(0, data.limit);
+    const products = rawProduct.map((p) => ({
+      id: p.id,
+      title: p.title,
+      openGraphImageKey: p.openGraphImageKey,
+      description: p.description,
+      price: p.price,
+      newPrice: p.newPrice,
+      likeCount: p.likeCount,
+      ratingCount: p.ratingCount,
+      ratingAvg: p.ratingAvg,
+      soldCount: p.soldCount,
+    }));
+    const lastProduct = rawProduct[rawProduct.length - 1];
 
     const nextCursor =
       hasMore && lastProduct
         ? encodeCursor({
-            id: lastProduct.product.id,
-            title: lastProduct.product.title,
-            price: lastProduct.product.price,
-            likeCount: lastProduct.product.likeCount,
-            soldCount: lastProduct.product.soldCount,
-            ratingAvg: lastProduct.product.ratingAvg,
+            id: lastProduct.id,
+            title: lastProduct.title,
+            price: lastProduct.newPrice,
+            likeCount: lastProduct.likeCount,
+            soldCount: lastProduct.soldCount,
+            ratingAvg: lastProduct.ratingAvg,
             createdAt: lastProduct.createdAt,
           })
         : null;
 
     return {
       hasMore,
-      products: products.map((p) => ({
-        id: p.product.id,
-        title: p.product.title,
-        description: p.product.description,
-        price: p.product.price,
-        openGraphImageKey: p.product.openGraphImageKey,
-        likeCount: p.product.likeCount,
-        soldCount: p.product.soldCount,
-        ratingAvg: p.product.ratingAvg,
-        ratingCount: p.product.ratingCount,
-      })),
+      products,
       nextCursor,
     };
   }
