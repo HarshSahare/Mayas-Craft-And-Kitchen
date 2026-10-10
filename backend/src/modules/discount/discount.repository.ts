@@ -65,23 +65,6 @@ export class DiscountRepository {
         startDate: true,
         endDate: true,
         createdAt: true,
-        products: {
-          where: { deletedAt: null },
-          select: {
-            openGraphImageKey: true,
-            id: true,
-            title: true,
-            description: true,
-            price: true,
-          },
-        },
-        categories: {
-          where: { deletedAt: null },
-          select: {
-            id: true,
-            name: true,
-          },
-        },
       },
     });
   }
