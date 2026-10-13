@@ -251,4 +251,12 @@ export class CategoryService {
         400,
       );
   }
+
+  async addToHomepage(categoryId: string) {
+    await this.repo.addToHomepage(categoryId);
+  }
+
+  async removeFromHomepage(categoryId: string) {
+    await this.repo.removeFromHomepage(categoryId);
+  }
 }

@@ -179,12 +179,12 @@ export class ProductController {
     const { id } = productIdParamDto.parse(req.params);
     const parameter = ProductDiscountRequestDataDto.parse(req.body);
     await this.service.updateDiscount(id, parameter.discountId);
-    res.status(200).json(successResponse("Successfully Added", null));
+    res.status(200).json(successResponse("Successfully Updated", null));
   };
 
   removeDiscount = async (req: Request, res: Response) => {
     const { id } = productIdParamDto.parse(req.params);
     await this.service.removeDiscount(id);
-    res.status(200).json(successResponse("Successfully Added", null));
+    res.status(200).json(successResponse("Successfully Removed", null));
   };
 }

@@ -94,12 +94,24 @@ export class CategoryController {
     const { id } = CategoryIdParamDto.parse(req.params);
     const parameter = CategoryProductDiscountRequestDataDto.parse(req.body);
     await this.service.updateDiscount(id, parameter.discountId);
-    res.status(200).json(successResponse("Successfully Added", null));
+    res.status(200).json(successResponse("Successfully Updated", null));
   };
 
   removeDiscount = async (req: Request, res: Response) => {
     const { id } = CategoryIdParamDto.parse(req.params);
     await this.service.removeDiscount(id);
+    res.status(200).json(successResponse("Successfully Removed", null));
+  };
+
+  addToHomepage = async (req: Request, res: Response) => {
+    const { id } = CategoryIdParamDto.parse(req.params);
+    await this.service.addToHomepage(id);
     res.status(200).json(successResponse("Successfully Added", null));
+  };
+
+  removeFromHomepage = async (req: Request, res: Response) => {
+    const { id } = CategoryIdParamDto.parse(req.params);
+    await this.service.removeFromHomepage(id);
+    res.status(200).json(successResponse("Successfully Removed", null));
   };
 }

@@ -24,6 +24,10 @@
     "./modules/discount": {
       "types": "./dist/modules/discount/index.d.ts",
       "default": "./dist/modules/discount/index.js"
+    },
+    "./modules/homepageCategory": {
+      "types": "./dist/modules/homepageCategory/index.d.ts",
+      "default": "./dist/modules/homepageCategory/index.js"
     }
   },
   "private": "true",

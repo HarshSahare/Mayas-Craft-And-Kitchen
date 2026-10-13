@@ -5,6 +5,7 @@ import productRoutes from "./modules/product/product.routes";
 import uploadRoutes from "./modules/upload/upload.routes";
 import categoryRoutes from "./modules/category/category.route";
 import discountRoutes from "./modules/discount/discount.routes";
+import homepageCategoryRoutes from "./modules/homeCategory/homeCategory.router";
 import { errorMiddleware } from "./middleware/error.middleware";
 
 const app = express();
@@ -30,6 +31,8 @@ app.use("/api/upload", uploadRoutes);
 app.use("/api/category", categoryRoutes);
 
 app.use("/api/discount", discountRoutes);
+
+app.use("/api/homepageCategory", homepageCategoryRoutes);
 
 app.use(errorMiddleware);
 

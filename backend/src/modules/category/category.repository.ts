@@ -1,4 +1,6 @@
 import { Prisma, PrismaClient } from "../../generated/prisma/client";
+import { ApiError } from "../../utils/apiError";
+import { HomepageParentType } from "../homeCategory/homeCategory.types";
 import { ProductSortByEnum } from "../product/product.types";
 import {
   CategoryCursorType,
@@ -66,6 +68,12 @@ export class CategoryRepository {
         where: {
           categoryId: id,
           deletedAt: null,
+        },
+      });
+
+      await tx.homepageCategory.deleteMany({
+        where: {
+          categoryId: id,
         },
       });
     });
@@ -271,6 +279,12 @@ export class CategoryRepository {
           deletedAt: null,
         },
       });
+
+      await tx.homepageCategory.deleteMany({
+        where: {
+          categoryId: categoryId,
+        },
+      });
     });
   }
 
@@ -458,6 +472,173 @@ export class CategoryRepository {
       select: {
         id: true,
       },
+    });
+  }
+
+  async addToHomepage(id: string) {
+    return this.prisma.$transaction(async (tx) => {
+      type RootCategoryRow = {
+        id: string;
+        name: string;
+      };
+
+      const roots = await tx.$queryRaw<RootCategoryRow[]>(Prisma.sql`
+      WITH RECURSIVE category_tree AS (
+        SELECT
+          c."id",
+          c."name",
+          c."parentId"
+        FROM "Category" c
+        WHERE c."id" = ${id}::uuid
+          AND c."deletedAt" IS NULL
+
+        UNION ALL
+
+        -- Walk upwards through its ancestors.
+        SELECT
+          parent."id",
+          parent."name",
+          parent."parentId"
+        FROM "Category" parent
+        JOIN category_tree child
+          ON child."parentId" = parent."id"
+        WHERE parent."deletedAt" IS NULL
+      )
+      SELECT "id", "name"
+      FROM category_tree
+      WHERE "parentId" IS NULL
+      LIMIT 1
+    `);
+
+      const root = roots[0];
+
+      if (!root) {
+        throw new ApiError(
+          "CATEGORY_ROOT_NOT_FOUND",
+          "Category or its valid root category was not found",
+          404,
+        );
+      }
+      const parentName = root.name.toUpperCase();
+
+      if (parentName !== "KITCHEN" && parentName !== "CRAFT") {
+        throw new ApiError(
+          "INVALID_CATEGORY_ROOT",
+          "Category must belong to the KITCHEN or CRAFT root",
+          400,
+        );
+      }
+
+      const parent: HomepageParentType = parentName;
+
+      const existing = await tx.homepageCategory.findUnique({
+        where: { categoryId: id },
+        select: { id: true },
+      });
+
+      if (existing) {
+        throw new ApiError(
+          "CATEGORY_ALREADY_ADDED",
+          "Category is already on the homepage",
+          409,
+        );
+      }
+
+      const last = await tx.homepageCategory.findFirst({
+        where: { parent },
+        select: { displayOrder: true },
+        orderBy: { displayOrder: "desc" },
+      });
+
+      return tx.homepageCategory.create({
+        data: {
+          categoryId: id,
+          parent,
+          displayOrder: (last?.displayOrder ?? -1) + 1,
+        },
+      });
+    });
+  }
+
+  async removeFromHomepage(id: string) {
+    return this.prisma.$transaction(async (tx) => {
+      const existing = await tx.homepageCategory.findUnique({
+        where: {
+          categoryId: id,
+        },
+        select: {
+          id: true,
+          parent: true,
+          displayOrder: true,
+        },
+      });
+
+      if (!existing) {
+        throw new ApiError(
+          "HOMEPAGE_CATEGORY_NOT_FOUND",
+          "Category is not assigned to this homepage",
+          404,
+        );
+      }
+
+      const { parent, displayOrder } = existing;
+
+      await tx.homepageCategory.delete({
+        where: {
+          categoryId: id,
+        },
+      });
+
+      const laterCategories = await tx.homepageCategory.findMany({
+        where: {
+          parent,
+          displayOrder: {
+            gt: displayOrder,
+          },
+        },
+        select: {
+          id: true,
+          displayOrder: true,
+        },
+        orderBy: {
+          displayOrder: "asc",
+        },
+      });
+
+      if (laterCategories.length > 0) {
+        const maxOrder =
+          laterCategories[laterCategories.length - 1]?.displayOrder ?? 0;
+
+        const offset = maxOrder + laterCategories.length + 1;
+
+        await tx.homepageCategory.updateMany({
+          where: {
+            parent,
+            displayOrder: {
+              gt: displayOrder,
+            },
+          },
+          data: {
+            displayOrder: {
+              increment: offset,
+            },
+          },
+        });
+
+        for (const [index, category] of laterCategories.entries()) {
+          await tx.homepageCategory.update({
+            where: { id: category.id },
+            data: {
+              displayOrder: existing.displayOrder + index,
+            },
+          });
+        }
+      }
+
+      return {
+        categoryId: id,
+        parent,
+      };
     });
   }
 }

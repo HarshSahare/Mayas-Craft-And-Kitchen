@@ -1,0 +1,15 @@
+enum PARENT {
+    KITCHEN
+    CRAFT
+}
+
+model HomepageCategory {
+    id           String   @id @default(uuid(7)) @db.Uuid
+    categoryId   String   @unique @db.Uuid
+    category     Category @relation(fields: [categoryId], references: [id])
+    parent       PARENT
+    displayOrder Int
+    createdAt    DateTime @default(now())
+
+    @@unique([parent, displayOrder])
+}

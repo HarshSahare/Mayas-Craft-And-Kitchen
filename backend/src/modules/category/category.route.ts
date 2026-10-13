@@ -20,6 +20,9 @@ router.post("/:id/discount", categoryController.addDiscount);
 router.patch("/:id/discount", categoryController.updateDiscount);
 router.delete("/:id/discount", categoryController.removeDiscount);
 
+router.post("/:id/homepage", categoryController.addToHomepage);
+router.delete("/:id/homepage", categoryController.removeFromHomepage);
+
 router.get("/root-category/", categoryController.getRootCategory);
 
 export default router;
