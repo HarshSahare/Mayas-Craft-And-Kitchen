@@ -1,19 +1,30 @@
+model Role {
+    id        Int      @id @default(autoincrement())
+    name      String   @unique
+    users     User[]
+    createdAt DateTime @default(now())
+}
+
 model User {
-    id           String        @id @default(uuid(7)) @db.Uuid
-    phoneNumber  String        @unique
-    email        String        @unique
-    passwordHash String
-    detail       UserDetail?
-    likes        ProductLike[]
-    createdAt    DateTime      @default(now())
-    updateAt     DateTime      @updatedAt
+    id                  String               @id @default(uuid(7)) @db.Uuid
+    passwordHash        String?
+    detail              UserDetail?
+    likes               ProductLike[]
+    createdAt           DateTime             @default(now())
+    updatedAt           DateTime             @updatedAt
+    role                Role?                @relation(fields: [roleId], references: [id], onDelete: SetNull)
+    roleId              Int?
+    userIdentity        AuthIdentity[]
+    sessions            Session[]
+    passwordResetTokens PasswordResetToken[]
+    verificationOtps    VerificationOtp[]
 }
 
 model UserDetail {
     id        String   @id @default(uuid(7)) @db.Uuid
     userId    String   @unique @db.Uuid
     name      String
-    address   String
+    address   String?
     latitude  Decimal?
     longitude Decimal?
     user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)

@@ -1,0 +1,24 @@
+enum VerificationPurpose {
+    SIGNUP_EMAIL
+    SIGNUP_MOBILE
+    LINK_EMAIL
+    LINK_MOBILE
+}
+
+model VerificationOtp {
+    id         String              @id @default(uuid(7)) @db.Uuid
+    userId     String              @db.Uuid
+    purpose    VerificationPurpose
+    target     String
+    codeHash   String
+    attempts   Int                 @default(0)
+    createdAt  DateTime            @default(now())
+    expiresAt  DateTime
+    consumedAt DateTime?
+    sentAt     DateTime?
+
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@unique([userId, purpose, target])
+    @@index([expiresAt])
+}

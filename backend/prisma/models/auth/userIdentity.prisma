@@ -1,0 +1,22 @@
+enum AuthProvider {
+    GOOGLE
+    MOBILE
+    EMAIL
+}
+
+model AuthIdentity {
+    id                  String               @id @default(uuid(7)) @db.Uuid
+    provider            AuthProvider
+    providerIdentityId  String
+    passwordResetTokens PasswordResetToken[]
+    verifiedAt          DateTime?
+    userId              String               @db.Uuid
+    sessions            Session[]
+    createdAt           DateTime             @default(now())
+    lastLogin           DateTime?
+    user                User                 @relation(references: [id], fields: [userId], onDelete: Cascade)
+
+    @@unique([provider, userId])
+    @@unique([provider, providerIdentityId])
+    @@index([userId])
+}

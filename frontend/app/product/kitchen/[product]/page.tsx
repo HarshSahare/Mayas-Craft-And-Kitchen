@@ -72,8 +72,6 @@ export async function generateMetadata({ params }: Props) {
     KitchenProducts.find((p) => p.id === Number(key)) ||
     ModakProducts.find((p) => p.id === Number(key));
 
-  console.log(item?.images[0]);
-
   if (!item) {
     return {};
   }

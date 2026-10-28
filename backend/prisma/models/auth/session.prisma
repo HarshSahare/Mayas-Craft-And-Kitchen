@@ -1,0 +1,31 @@
+model Session {
+    id                       String      @id @default(uuid(7)) @db.Uuid
+    userId                   String      @db.Uuid
+    authIdentityId           String?     @db.Uuid
+    refreshTokenHash         String      @unique
+    previousRefreshTokenHash String?     @unique
+    rotatedAt                DateTime?
+    authenticatedAt          DateTime    @default(now())
+    ipAddress                String?
+    userAgent                String?
+    deviceName               String?
+    deviceType               DeviceType?
+    createdAt                DateTime    @default(now())
+    lastUsedAt               DateTime    @default(now())
+    expiresAt                DateTime
+    revokedAt                DateTime?
+
+    authIdentity AuthIdentity? @relation(references: [id], fields: [authIdentityId], onDelete: SetNull)
+    user         User          @relation(references: [id], fields: [userId], onDelete: Cascade)
+
+    @@index([userId, revokedAt])
+    @@index([expiresAt])
+}
+
+enum DeviceType {
+    DESKTOP
+    ANDROID
+    IOS
+    TABLET
+    UNKNOWN
+}

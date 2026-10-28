@@ -7,16 +7,21 @@ import categoryRoutes from "./modules/category/category.route";
 import discountRoutes from "./modules/discount/discount.routes";
 import homepageCategoryRoutes from "./modules/homeCategory/homeCategory.router";
 import { errorMiddleware } from "./middleware/error.middleware";
+import { optionalAuth } from "./middleware/auth.middleware";
+import AuthRoutes from "./modules/auth/auth.routes";
+import cookieParser from "cookie-parser";
 
 const app = express();
 
 app.use(
   cors({
     origin: env.FRONTEND_URL,
+    credentials: true
   }),
 );
 
 app.use(express.json());
+app.use(cookieParser());
 
 app.get("/", (_req, res) => {
   res.json({
@@ -24,7 +29,9 @@ app.get("/", (_req, res) => {
   });
 });
 
-app.use("/api/product", productRoutes);
+app.use("/api/auth", AuthRoutes);
+
+app.use("/api/product", optionalAuth, productRoutes);
 
 app.use("/api/upload", uploadRoutes);
 
