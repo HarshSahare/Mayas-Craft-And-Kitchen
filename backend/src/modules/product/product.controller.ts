@@ -13,9 +13,21 @@ import {
   ProductOptionsRequestDataDto,
   ProductQueryRequestDto,
 } from "shared/modules/product";
+import { ApiError } from "../../utils/apiError";
 
 export class ProductController {
   constructor(private service: ProductService) {}
+
+  private requireAuth = (req: Request) => {
+    if (!req.auth) {
+      throw new ApiError("UNAUTHORIZED", "Authentication required", 401);
+    }
+    return req.auth;
+  };
+
+  isAdmin = (req: Request) => {
+    return req.auth?.role.toLocaleLowerCase() == "admin";
+  };
 
   getProducts = async (req: Request, res: Response) => {
     const parameter = ProductQueryRequestDto.parse(req.query);
@@ -24,14 +36,16 @@ export class ProductController {
   };
 
   getProductById = async (req: Request, res: Response) => {
+    const isAdmin = this.isAdmin(req);
     const parameter = productIdParamDto.parse(req.params);
-    const product = await this.service.getProductById(parameter.id);
+    const product = await this.service.getProductById(parameter.id, isAdmin);
     res.status(200).json(successResponse("Product Found", product));
   };
 
   createProduct = async (req: Request, res: Response) => {
+    const auth = this.requireAuth(req);
     const parameter = ProductBasicRequestDataDto.parse(req.body);
-    const productId = await this.service.createProduct(parameter);
+    const productId = await this.service.createProduct(auth.userId, parameter);
     res.status(201).json(successResponse("Success", productId));
   };
 
@@ -149,16 +163,18 @@ export class ProductController {
   };
 
   addCategory = async (req: Request, res: Response) => {
+    const auth = this.requireAuth(req);
     const { id } = productIdParamDto.parse(req.params);
     const parameter = ProductCategoryRelationRequestDataDto.parse(req.body);
-    await this.service.addCategories(id, parameter);
+    await this.service.addCategories(auth.userId, id, parameter);
     res.status(201).json(successResponse("Successfully Created", null));
   };
 
   updateCategory = async (req: Request, res: Response) => {
+    const auth = this.requireAuth(req);
     const { id } = productIdParamDto.parse(req.params);
     const parameter = ProductCategoryRelationRequestDataDto.parse(req.body);
-    await this.service.updateCategories(id, parameter);
+    await this.service.updateCategories(auth.userId, id, parameter);
     res.status(200).json(successResponse("Successfully Updated", null));
   };
 

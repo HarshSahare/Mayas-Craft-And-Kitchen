@@ -20,8 +20,6 @@ import { ProductSortByEnum } from "../product/product.types";
 export class CategoryService {
   constructor(private repo: CategoryRepository) {}
 
-  private createdBy = "01a1082b-522d-7689-bb67-1ca57cdcf410";
-
   private async checkCategoryExist(id: string) {
     const cat = await this.repo.categoryExist(id);
     if (cat?.deletedAt !== null)
@@ -51,13 +49,10 @@ export class CategoryService {
   }
 
   async createCategory(
+    userId: string,
     data: CategoryDataRequestType,
   ): Promise<CategoryDataResponseType> {
-    return await this.repo.createCategory(
-      data.name,
-      this.createdBy,
-      data.parentId,
-    );
+    return await this.repo.createCategory(data.name, userId, data.parentId);
   }
 
   async getCategoryById(id: string): Promise<getCategoryByIdResponseType> {
@@ -133,9 +128,13 @@ export class CategoryService {
     };
   }
 
-  async addProductsToCategory(id: string, data: CategoryProductDataType) {
+  async addProductsToCategory(
+    userId: string,
+    id: string,
+    data: CategoryProductDataType,
+  ) {
     await this.checkProductsExist(data.productIds, true);
-    await this.repo.addProductsToCategory(id, data.productIds, this.createdBy);
+    await this.repo.addProductsToCategory(id, data.productIds, userId);
   }
 
   async removeProductsFromCategory(id: string, data: CategoryProductDataType) {

@@ -25,8 +25,6 @@ import { decodeCursor, encodeCursor } from "../../utils/encodeDecodeBase64";
 export class ProductService {
   constructor(private repository: ProductRepository) {}
 
-  private createdBy = "01a1082b-522d-7689-bb67-1ca57cdcf410";
-
   private async productExist(id: string, isAdmin?: boolean): Promise<boolean> {
     const product_id = await this.repository.productExist(id, isAdmin);
     if (!product_id) return false;
@@ -44,8 +42,11 @@ export class ProductService {
       throw new ApiError("DISCOUNT_NOT_FOUND", "Discount Not Found", 404);
   }
 
-  async getProductById(id: string): Promise<GetProductByIdResponseType> {
-    const product = await this.repository.getProductById(id);
+  async getProductById(
+    id: string,
+    isAdmin: boolean,
+  ): Promise<GetProductByIdResponseType> {
+    const product = await this.repository.getProductById(id, isAdmin);
 
     if (!product)
       throw new ApiError("PRODUCT_NOT_FOUND", "Product Not Found", 404);
@@ -54,12 +55,10 @@ export class ProductService {
   }
 
   async createProduct(
+    userId: string,
     data: ProductBasicRequestDataType,
   ): Promise<ProductBasicResponseDataType> {
-    const product_id = await this.repository.createProduct(
-      data,
-      this.createdBy,
-    );
+    const product_id = await this.repository.createProduct(data, userId);
     return product_id;
   }
 
@@ -276,21 +275,26 @@ export class ProductService {
       throw new ApiError("CATEGORY_NOT_FOUND", "Category not found", 404);
   }
 
-  async addCategories(productId: string, data: ProductCategoriesRelationData) {
-    await this.checkProductExist(productId, true);
-    this.validateCategoriesData(data);
-    await this.checkCategoriesExist(data.categoryIds);
-    await this.repository.addCategories(productId, data, this.createdBy);
-  }
-
-  async updateCategories(
+  async addCategories(
+    userId: string,
     productId: string,
     data: ProductCategoriesRelationData,
   ) {
     await this.checkProductExist(productId, true);
     this.validateCategoriesData(data);
     await this.checkCategoriesExist(data.categoryIds);
-    await this.repository.updateCategories(productId, data, this.createdBy);
+    await this.repository.addCategories(productId, data, userId);
+  }
+
+  async updateCategories(
+    userId: string,
+    productId: string,
+    data: ProductCategoriesRelationData,
+  ) {
+    await this.checkProductExist(productId, true);
+    this.validateCategoriesData(data);
+    await this.checkCategoriesExist(data.categoryIds);
+    await this.repository.updateCategories(productId, data, userId);
   }
 
   async deleteCategories(productId: string) {

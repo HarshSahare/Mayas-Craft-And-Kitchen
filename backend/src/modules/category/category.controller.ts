@@ -9,13 +9,22 @@ import {
   CategoryProductQueryRequestDto,
   CategoryQueryRequestDto,
 } from "shared/modules/category";
+import { ApiError } from "../../utils/apiError";
 
 export class CategoryController {
   constructor(private service: CategoryService) {}
 
+  private requireAuth = (req: Request) => {
+    if (!req.auth) {
+      throw new ApiError("UNAUTHORIZED", "Authentication required", 401);
+    }
+    return req.auth;
+  };
+
   createCategory = async (req: Request, res: Response) => {
+    const auth = this.requireAuth(req);
     const parameter = CategoryDataRequestDto.parse(req.body);
-    const category = this.service.createCategory(parameter);
+    const category = this.service.createCategory(auth.userId, parameter);
     res.status(201).json(successResponse("Successfully Created", category));
   };
 
@@ -46,9 +55,10 @@ export class CategoryController {
   };
 
   addProductsToCategory = async (req: Request, res: Response) => {
+    const auth = this.requireAuth(req);
     const { id } = CategoryIdParamDto.parse(req.params);
     const parameter = CategoryProductDataDto.parse(req.body);
-    await this.service.addProductsToCategory(id, parameter);
+    await this.service.addProductsToCategory(auth.userId, id, parameter);
     res.status(200).json(successResponse("Successfully Add products", null));
   };
 
