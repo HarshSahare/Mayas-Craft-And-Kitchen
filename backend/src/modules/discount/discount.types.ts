@@ -2,13 +2,14 @@ import z from "zod";
 
 export const DiscountTypeEnum = z.enum(["FIXED", "PERCENTAGE"]);
 
-export type DiscountType = z.infer<typeof DiscountTypeEnum>
+export type DiscountType = z.infer<typeof DiscountTypeEnum>;
 
 export const DiscountCursor = z.object({
   id: z.uuidv7(),
   name: z.string(),
   value: z.number(),
   createdAt: z.date(),
+  endDate: z.date(),
 });
 
 export type DiscountCursorType = z.infer<typeof DiscountCursor>;
@@ -28,3 +29,5 @@ export const DiscountCategoryCursor = z.object({
 });
 
 export type DiscountCategoryCursorType = z.infer<typeof DiscountCategoryCursor>;
+
+export type DiscountStatusFilter = "ALL" | "ACTIVE" | "EXPIRED" | "UPCOMING";

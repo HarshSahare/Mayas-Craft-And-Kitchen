@@ -3,8 +3,11 @@ import { SortOrder } from "..";
 
 export const DiscountSortBy = z.enum(["name", "value", "createdAt"]);
 
+export const DiscountStatus = z.enum(["ALL", "ACTIVE", "EXPIRED", "UPCOMING"]);
+
 export const DiscountQueryRequestDto = z.object({
   sortBy: DiscountSortBy.default("createdAt"),
+  status: DiscountStatus.default("ALL"),
   sortOrder: SortOrder.default("desc"),
   cursor: z.string().nullable().default(null),
   limit: z

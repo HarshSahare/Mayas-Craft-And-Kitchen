@@ -4,6 +4,7 @@ import {
   DiscountCategoryCursorType,
   DiscountCursorType,
   DiscountProductCursorType,
+  DiscountStatusFilter,
   DiscountType,
 } from "./discount.types";
 
@@ -70,14 +71,30 @@ export class DiscountRepository {
   }
 
   async getDiscounts(
-    sortBy: "name" | "value" | "createdAt",
+    sortBy: "name" | "value" | "createdAt" | "endDate",
+    status: DiscountStatusFilter,
     sortOrder: "asc" | "desc",
     cursor: DiscountCursorType | null,
     limit: number,
     value?: string | number,
   ) {
+    const now = new Date();
+
+    const statusWhere =
+      status === "ACTIVE"
+        ? {
+            startDate: { lte: now },
+            OR: [{ endDate: { gte: now } }, { endDate: null }],
+          }
+        : status === "EXPIRED"
+          ? { endDate: { lt: now } }
+          : status === "UPCOMING"
+            ? { startDate: { gt: now } }
+            : {};
+
     return this.prisma.discount.findMany({
       where: {
+        ...statusWhere,
         ...(value && typeof value === "string"
           ? { name: { contains: value } }
           : typeof value === "number" && { value: { equals: value } }),
@@ -115,21 +132,37 @@ export class DiscountRepository {
                     },
                   ],
                 }
-              : {
-                  OR: [
-                    {
-                      createdAt: {
-                        [sortOrder === "asc" ? "gt" : "lt"]: cursor.createdAt,
+              : sortBy === "createdAt"
+                ? {
+                    OR: [
+                      {
+                        createdAt: {
+                          [sortOrder === "asc" ? "gt" : "lt"]: cursor.createdAt,
+                        },
                       },
-                    },
-                    {
-                      createdAt: cursor.createdAt,
-                      id: {
-                        lt: cursor.id,
+                      {
+                        createdAt: cursor.createdAt,
+                        id: {
+                          lt: cursor.id,
+                        },
                       },
-                    },
-                  ],
-                })),
+                    ],
+                  }
+                : {
+                    OR: [
+                      {
+                        endDate: {
+                          [sortOrder === "asc" ? "gt" : "lt"]: cursor.endDate,
+                        },
+                      },
+                      {
+                        endDate: cursor.endDate,
+                        id: {
+                          lt: cursor.id,
+                        },
+                      },
+                    ],
+                  })),
       },
       take: limit,
       select: {
@@ -146,7 +179,9 @@ export class DiscountRepository {
           ? { name: sortOrder }
           : sortBy === "value"
             ? { value: sortOrder }
-            : { createdAt: sortOrder },
+            : sortBy === "createdAt"
+              ? { createdAt: sortOrder }
+              : { endDate: sortOrder },
         { id: "desc" },
       ],
     });

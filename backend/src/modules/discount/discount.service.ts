@@ -60,6 +60,7 @@ export class DiscountService {
     const cursor = decodeCursor(data.cursor, DiscountCursor);
     const result = await this.repository.getDiscounts(
       data.sortBy,
+      data.status,
       data.sortOrder,
       cursor,
       data.limit + 1,
@@ -75,6 +76,7 @@ export class DiscountService {
             name: lastDiscount.name,
             value: lastDiscount.value,
             createdAt: lastDiscount.createdAt,
+            endDate: lastDiscount.endDate,
           })
         : null;
 
