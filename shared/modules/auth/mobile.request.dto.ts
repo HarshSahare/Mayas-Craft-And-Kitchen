@@ -12,7 +12,10 @@ export type mobileSignUpRequestType = z.infer<
   typeof mobileSignUpRequestDataDto
 >;
 
-export const mobileLoginRequestDataDto = mobileSignUpRequestDataDto;
+export const mobileLoginRequestDataDto = z.object({
+  mobile: zMobile(),
+  password: z.string(),
+});
 
 export type mobileLoginRequestDataDto = z.infer<
   typeof mobileLoginRequestDataDto

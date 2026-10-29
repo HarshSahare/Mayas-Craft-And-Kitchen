@@ -25,7 +25,10 @@ export const emailSignUpRequestDataDto = z.object({
 
 export type emailSignUpRequestType = z.infer<typeof emailSignUpRequestDataDto>;
 
-export const emailLoginRequestDataDto = emailSignUpRequestDataDto;
+export const emailLoginRequestDataDto = z.object({
+  username: z.email().transform((data) => data.toLowerCase()),
+  password: z.string(),
+});
 
 export type emailLoginRequestDataDto = z.infer<typeof emailLoginRequestDataDto>;
 
