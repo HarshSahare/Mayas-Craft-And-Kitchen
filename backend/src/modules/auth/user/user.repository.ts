@@ -1,5 +1,6 @@
 import { AuthProvider, PrismaClient } from "../../../generated/prisma/client";
 import { AuthRepository } from "../auth.repository";
+import { UserRoles } from "./user.type";
 
 export class UserRepository extends AuthRepository {
   constructor(prisma: PrismaClient) {
@@ -22,10 +23,10 @@ export class UserRepository extends AuthRepository {
         role: {
           connectOrCreate: {
             create: {
-              name: "user",
+              name: UserRoles.USER,
             },
             where: {
-              name: "user",
+              name: UserRoles.USER,
             },
           },
         },

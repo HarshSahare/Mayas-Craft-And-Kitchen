@@ -48,7 +48,7 @@ export const requireAuth: RequestHandler = async (
 ) => {
   const header = req.headers.authorization;
   if (!header?.startsWith("Bearer "))
-    throw unauthorized("TOKEN_NOT_FOUND", "No auth token found");
+    throw unauthorized("TOKEN_NOT_FOUND", "Please login first");
   const token = header.split(" ").splice(1).join("");
   const { userId, sessionId } = await verifyAccessToken(token);
   const session = await sessionRepository.findActiveSession(sessionId);

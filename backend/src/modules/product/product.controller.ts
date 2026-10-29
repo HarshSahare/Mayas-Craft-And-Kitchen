@@ -14,6 +14,7 @@ import {
   ProductQueryRequestDto,
 } from "shared/modules/product";
 import { ApiError } from "../../utils/apiError";
+import { UserRoles } from "../auth/user/user.type";
 
 export class ProductController {
   constructor(private service: ProductService) {}
@@ -26,7 +27,7 @@ export class ProductController {
   };
 
   isAdmin = (req: Request) => {
-    return req.auth?.role.toLocaleLowerCase() == "admin";
+    return req.auth?.role.toLocaleLowerCase() == UserRoles.ADMIN;
   };
 
   getProducts = async (req: Request, res: Response) => {
