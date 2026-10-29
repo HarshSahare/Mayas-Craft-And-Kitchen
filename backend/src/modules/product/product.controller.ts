@@ -27,12 +27,21 @@ export class ProductController {
   };
 
   isAdmin = (req: Request) => {
-    return req.auth?.role.toLocaleLowerCase() == UserRoles.ADMIN;
+    return req.auth?.role == UserRoles.ADMIN;
   };
 
   getProducts = async (req: Request, res: Response) => {
     const parameter = ProductQueryRequestDto.parse(req.query);
-    const result = await this.service.getProducts(parameter);
+    const isAdmin = this.isAdmin(req);
+    if (parameter.status !== "ACTIVE") {
+      if (!req.auth) {
+        throw new ApiError("UNAUTHORIZED", "Authentication required", 401);
+      }
+      if (!isAdmin) {
+        throw new ApiError("FORBIDDEN", "Insufficient permissions", 403);
+      }
+    }
+    const result = await this.service.getProducts(parameter, isAdmin);
     res.status(200).json(successResponse("Successfully Fetched", result));
   };
 

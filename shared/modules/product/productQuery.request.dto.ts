@@ -1,5 +1,6 @@
 import z from "zod";
 import { SortOrder } from "..";
+import { ProductStatusEnum } from "./getProductById.response";
 
 export const ProductSortByEnum = z
   .enum(["title", "price", "rating", "like", "sold", "createdAt"])
@@ -7,6 +8,7 @@ export const ProductSortByEnum = z
 
 export const ProductQueryRequestDto = z.object({
   productTitle: z.string().optional(),
+  status: ProductStatusEnum.default("ACTIVE"),
   startPrice: z.string().transform(Number).pipe(z.int().min(0)).optional(),
   endPrice: z.string().transform(Number).pipe(z.int().min(0)).optional(),
   rating: z

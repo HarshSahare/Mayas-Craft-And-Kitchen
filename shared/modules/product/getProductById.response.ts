@@ -1,8 +1,6 @@
 import z from "zod";
 
-export const ProductStatusEnum = z
-  .enum(["DRAFT", "HIDDEN", "ACTIVE"])
-  .default("DRAFT");
+export const ProductStatusEnum = z.enum(["DRAFT", "HIDDEN", "ACTIVE"]);
 
 export type ProductStatus = z.infer<typeof ProductStatusEnum>;
 
@@ -59,7 +57,7 @@ export const GetProductByIdResponseDto = z.object({
   newPrice: z.number().min(1).optional(),
   discountId: z.uuidv7().optional(),
   discountName: z.string().optional(),
-  status: ProductStatusEnum,
+  status: ProductStatusEnum.default("DRAFT"),
   images: z.array(ProductImageResponse),
   likeCount: z.int().positive(),
   ratingCount: z.int().positive(),

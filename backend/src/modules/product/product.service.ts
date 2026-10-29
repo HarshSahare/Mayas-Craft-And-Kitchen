@@ -304,10 +304,12 @@ export class ProductService {
 
   async getProducts(
     data: ProductQueryRequestType,
+    isAdmin: boolean,
   ): Promise<ProductQueryResponseType> {
     const cursor = decodeCursor(data.cursor, ProductQueryCursor);
 
     const result = await this.repository.getProducts(
+      data.status,
       data.sortBy as ProductSortByEnum,
       data.sortOrder,
       data.limit + 1,
@@ -316,6 +318,7 @@ export class ProductService {
       data.startPrice,
       data.endPrice,
       data.rating,
+      isAdmin,
     );
 
     const hasMore = result.length > data.limit;

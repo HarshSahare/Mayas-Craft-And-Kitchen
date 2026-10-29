@@ -1,4 +1,8 @@
-import { Prisma, PrismaClient } from "../../generated/prisma/client";
+import {
+  Prisma,
+  PrismaClient,
+  ProductStatus,
+} from "../../generated/prisma/client";
 import { ApiError } from "../../utils/apiError";
 import {
   ProductBasicData,
@@ -17,6 +21,7 @@ export class ProductRepository {
   constructor(private prisma: PrismaClient) {}
 
   async getProducts(
+    status: ProductStatus,
     sortBy: ProductSortByEnum,
     sortOrder: "asc" | "desc",
     limit: number,
@@ -48,7 +53,11 @@ export class ProductRepository {
     })();
 
     const conditions: Prisma.Sql[] = [Prisma.sql`"deletedAt" IS NULL`];
-    if (!isAdmin) conditions.push(Prisma.sql`"status" = 'ACTIVE'`);
+    if (!isAdmin) {
+      conditions.push(Prisma.sql`"status" = 'ACTIVE'`);
+    } else if (status) {
+      conditions.push(Prisma.sql`"status" = ${status}`);
+    }
     if (productTitle)
       conditions.push(
         Prisma.sql`position(${productTitle}::text in "title") > 0`,
