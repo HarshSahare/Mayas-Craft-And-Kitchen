@@ -6,6 +6,7 @@ import {
   sessionRepository,
 } from "../modules/auth/auth.container";
 import { env } from "../config/env";
+import { UserRoles } from "../modules/auth/user/user.type";
 
 declare global {
   namespace Express {
@@ -34,7 +35,7 @@ export const optionalAuth: RequestHandler = async (
     throw unauthorized("SESSION_REVOKED", "Session Revoked");
   req.auth = {
     userId: session.userId,
-    role: session.user.role?.name ?? "user",
+    role: session.user.role?.name ?? UserRoles.USER,
     sessionId: session.id,
     authenticatedAt: session.authenticatedAt,
   };
@@ -56,7 +57,7 @@ export const requireAuth: RequestHandler = async (
     throw unauthorized("SESSION_REVOKED", "Session Revoked");
   req.auth = {
     userId: session.userId,
-    role: session.user.role?.name ?? "user",
+    role: session.user.role?.name ?? UserRoles.USER,
     sessionId: session.id,
     authenticatedAt: session.authenticatedAt,
   };
