@@ -20,6 +20,16 @@ export class SessionController {
     return req.auth;
   };
 
+  getAccessToken = async (req: Request, res: Response) => {
+    const refreshToken = req.cookies?.[env.refresh_token_cookie_key];
+    const result = await this.sessionService.getAccessToken(refreshToken);
+    const data = SessionRefreshResponseDto.parse({
+      userId: result.userId,
+      accessToken: result.accessToken,
+    });
+    res.status(200).json(successResponse("Login successful", data));
+  };
+
   refresh = async (req: Request, res: Response) => {
     const refreshToken = req.cookies?.[env.refresh_token_cookie_key];
 

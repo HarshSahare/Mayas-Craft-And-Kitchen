@@ -7,6 +7,7 @@ import {
 
 const router = Router();
 
+router.get("/refresh", requireAllowedOrigin, sessionController.getAccessToken);
 router.post("/refresh", requireAllowedOrigin, sessionController.refresh);
 
 router.post("/logout", requireAllowedOrigin, sessionController.logout);

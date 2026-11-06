@@ -95,7 +95,7 @@ export const requireAllowedOrigin = (
 ) => {
   const origin = req.get("origin");
   if (!origin || !env.ALLOWED_ORIGINS.split(",").includes(origin))
-    return next(new ApiError("BAD_ORIGIN", "Origin not allowed", 403));
+    throw new ApiError("BAD_ORIGIN", "Origin not allowed", 403);
   next();
 };
 

@@ -35,6 +35,31 @@ export class SessionService {
     await this.sessionRepo.touchAuthenticatedAt(sessionId);
   }
 
+  async getAccessToken(refreshToken: string): Promise<SessionTokens> {
+    if (!refreshToken)
+      throw unauthorized("NO_REFRESH_TOKEN", "No refresh token found");
+
+    const hash = sha256(refreshToken);
+    const now = new Date();
+    const session = await this.sessionRepo.findSessionByRefreshHash(hash);
+    if (session) {
+      if (session.revokedAt || session.expiresAt <= now)
+        throw unauthorized("SESSION_EXPIRED", "Session expired");
+
+      return {
+        userId: session.userId,
+        refreshToken: refreshToken,
+        refreshExpiresAt: new Date(
+          (session.rotatedAt
+            ? session.rotatedAt.getTime()
+            : session.createdAt.getTime()) + env.REFRESH_TTL_MS,
+        ),
+        accessToken: await signAccessToken(session.userId, session.id),
+      };
+    }
+    throw unauthorized("INVALID_REFRESH_TOKEN", "Invalid refresh token");
+  }
+
   async refresh(refreshToken?: string): Promise<SessionTokens> {
     if (!refreshToken)
       throw unauthorized("NO_REFRESH_TOKEN", "No refresh token found");
