@@ -27,7 +27,7 @@ export type emailSignUpRequestType = z.infer<typeof emailSignUpRequestDataDto>;
 
 export const emailLoginRequestDataDto = z.object({
   username: z.email().transform((data) => data.toLowerCase()),
-  password: z.string(),
+  password: z.string().min(8, "Invalid Password"),
 });
 
 export type emailLoginRequestDataDto = z.infer<typeof emailLoginRequestDataDto>;
