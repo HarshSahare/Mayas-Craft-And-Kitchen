@@ -59,6 +59,7 @@ export class AuthMobileController {
       successResponse("Verified Successfully", {
         accessToken: result.accessToken,
         userId: result.userId,
+        role: result.role,
       }),
     );
   };

@@ -32,7 +32,10 @@ export class SessionRepository extends AuthRepository {
   }
 
   async findSessionByRefreshHash(h: string) {
-    return this.prisma.session.findUnique({ where: { refreshTokenHash: h } });
+    return this.prisma.session.findUnique({
+      where: { refreshTokenHash: h },
+      include: { user: { select: { role: { select: { name: true } } } } },
+    });
   }
 
   async findSessionByPreviousRefreshHash(h: string) {

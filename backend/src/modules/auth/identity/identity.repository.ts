@@ -13,7 +13,15 @@ export class IdentityRepository extends AuthRepository {
   ) {
     return this.c(tx).authIdentity.findUnique({
       where: { provider_providerIdentityId: { provider, providerIdentityId } },
-      include: { user: { select: { id: true, passwordHash: true } } },
+      include: {
+        user: {
+          select: {
+            id: true,
+            passwordHash: true,
+            role: { select: { name: true } },
+          },
+        },
+      },
     });
   }
 

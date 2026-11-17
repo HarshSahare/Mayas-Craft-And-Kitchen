@@ -26,6 +26,7 @@ export class SessionController {
     const data = SessionRefreshResponseDto.parse({
       userId: result.userId,
       accessToken: result.accessToken,
+      role: result.role,
     });
     res.status(200).json(successResponse("Login successful", data));
   };
@@ -40,6 +41,7 @@ export class SessionController {
     const data = SessionRefreshResponseDto.parse({
       userId: result.userId,
       accessToken: result.accessToken,
+      role: result.role,
     });
 
     return res.json(successResponse("Session refreshed successfully", data));

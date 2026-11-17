@@ -9,11 +9,13 @@ type BroadCastEventDataTypes = {
     type: BroadCastEvents.REFRESHED_ACCESS_TOKEN;
     accessToken: string;
     userId: string;
+    role: string;
     createdAt: number;
   };
   [BroadCastEvents.LOGIN]: {
     type: BroadCastEvents.LOGIN;
     accessToken: string;
+    role: string;
     userId: string;
     createdAt: number;
   };

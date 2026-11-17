@@ -23,6 +23,7 @@ export type SessionListResponseType = z.infer<typeof SessionListResponseDto>;
 export const SessionRefreshResponseDto = z.object({
   userId: z.uuidv7(),
   accessToken: z.string().min(1),
+  role: z.string().default("USER"),
 });
 
 export type SessionRefreshResponseType = z.infer<

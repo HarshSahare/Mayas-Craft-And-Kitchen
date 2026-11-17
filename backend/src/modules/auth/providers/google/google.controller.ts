@@ -27,6 +27,7 @@ export class GoogleController {
       successResponse("Logged in successfully", {
         accessToken: result.accessToken,
         userId: result.userId,
+        role: result.role,
       }),
     );
   };

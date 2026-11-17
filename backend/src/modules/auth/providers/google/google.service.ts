@@ -7,6 +7,7 @@ import { IdentityService } from "../../identity/identity.service";
 import { SessionService } from "../../session/session.service";
 import { UserService } from "../../user/user.service";
 import { AuthGoogleRepository } from "./google.repository";
+import { UserRoles } from "../../user/user.type";
 
 const PROVIDER = "GOOGLE" as const;
 
@@ -25,16 +26,21 @@ export class AuthGoogleService {
   async login(
     input: GoogleCodeInput,
     meta: ClientMeta,
-  ): Promise<SessionTokens> {
+  ): Promise<SessionTokens & { role: string }> {
     const g = await this.google.verifyCode(input);
-    const { userId, identityId } = await retryOnce(() =>
+    const { userId, identityId, role } = await retryOnce(() =>
       this.repo.transaction(async (tx) => {
         const found = await this.identityService.findIdentity(
           PROVIDER,
           g.sub,
           tx,
         );
-        if (found) return { userId: found.userId, identityId: found.id };
+        if (found)
+          return {
+            userId: found.userId,
+            identityId: found.id,
+            role: found.user.role?.name,
+          };
 
         const created = await this.userService.createUserWithIdentity(
           g.name,
@@ -46,11 +52,18 @@ export class AuthGoogleService {
         );
         if (!created.identityId)
           throw new ApiError("SIGNUP_FAILED", "Could not create account", 500);
-        return { userId: created.userId, identityId: created.identityId };
+        return {
+          userId: created.userId,
+          identityId: created.identityId,
+          role: UserRoles.USER,
+        };
       }),
     );
 
-    return this.sessionService.startSession(userId, identityId, meta);
+    return {
+      ...(await this.sessionService.startSession(userId, identityId, meta)),
+      role: role ?? UserRoles.USER,
+    };
   }
 
   // Authenticated user attaches Google to their account

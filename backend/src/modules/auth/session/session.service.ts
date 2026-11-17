@@ -7,6 +7,7 @@ import { AuthRepository } from "../auth.repository";
 import { ClientMeta, SessionTokens } from "../auth.type";
 import { IdentityRepository } from "../identity/identity.repository";
 import { UserRepository } from "../user/user.repository";
+import { UserRoles } from "../user/user.type";
 import { SessionRepository } from "./session.repository";
 
 export class SessionService {
@@ -35,7 +36,9 @@ export class SessionService {
     await this.sessionRepo.touchAuthenticatedAt(sessionId);
   }
 
-  async getAccessToken(refreshToken: string): Promise<SessionTokens> {
+  async getAccessToken(
+    refreshToken: string,
+  ): Promise<SessionTokens & { role: string }> {
     if (!refreshToken)
       throw unauthorized("NO_REFRESH_TOKEN", "No refresh token found");
 
@@ -55,12 +58,15 @@ export class SessionService {
             : session.createdAt.getTime()) + env.REFRESH_TTL_MS,
         ),
         accessToken: await signAccessToken(session.userId, session.id),
+        role: session.user.role?.name ?? UserRoles.USER,
       };
     }
     throw unauthorized("INVALID_REFRESH_TOKEN", "Invalid refresh token");
   }
 
-  async refresh(refreshToken?: string): Promise<SessionTokens> {
+  async refresh(
+    refreshToken?: string,
+  ): Promise<SessionTokens & { role: string }> {
     if (!refreshToken)
       throw unauthorized("NO_REFRESH_TOKEN", "No refresh token found");
     const hash = sha256(refreshToken);
@@ -86,6 +92,7 @@ export class SessionService {
         refreshToken: next,
         refreshExpiresAt,
         accessToken: await signAccessToken(session.userId, session.id),
+        role: session.user.role?.name ?? UserRoles.USER,
       };
     }
 

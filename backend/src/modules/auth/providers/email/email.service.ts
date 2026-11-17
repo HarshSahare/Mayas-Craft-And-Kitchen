@@ -7,6 +7,7 @@ import { IdentityService } from "../../identity/identity.service";
 import { OtpService } from "../../otp/otp.service";
 import { SessionService } from "../../session/session.service";
 import { UserService } from "../../user/user.service";
+import { UserRoles } from "../../user/user.type";
 import { AuthEmailRepository } from "./email.repository";
 
 export class AuthEmailService {
@@ -119,7 +120,7 @@ export class AuthEmailService {
     username: string,
     password: string,
     meta: ClientMeta,
-  ): Promise<SessionTokens> {
+  ): Promise<SessionTokens & { role: string }> {
     const identity = await this.identityService.findIdentity(
       this.provider,
       username,
@@ -146,11 +147,14 @@ export class AuthEmailService {
         403,
       );
 
-    return await this.sessionService.startSession(
-      identity.user.id,
-      identity.id,
-      meta,
-    );
+    return {
+      ...(await this.sessionService.startSession(
+        identity.user.id,
+        identity.id,
+        meta,
+      )),
+      role: identity.user.role?.name ?? UserRoles.USER,
+    };
   }
 
   async unlink(userId: string, sessionId: string) {

@@ -7,6 +7,7 @@ import { OtpService } from "../../otp/otp.service";
 import { SessionService } from "../../session/session.service";
 import { UserService } from "../../user/user.service";
 import { AuthMobileRepository } from "./mobile.repository";
+import { UserRoles } from "../../user/user.type";
 
 export class AuthMobileService {
   constructor(
@@ -117,7 +118,7 @@ export class AuthMobileService {
     username: string,
     password: string,
     meta: ClientMeta,
-  ): Promise<SessionTokens> {
+  ): Promise<SessionTokens & { role: string }> {
     const identity = await this.identityService.findIdentity(
       this.provider,
       username,
@@ -144,11 +145,14 @@ export class AuthMobileService {
         403,
       );
 
-    return this.sessionService.startSession(
-      identity.user.id,
-      identity.id,
-      meta,
-    );
+    return {
+      ...(await this.sessionService.startSession(
+        identity.user.id,
+        identity.id,
+        meta,
+      )),
+      role: identity.user.role?.name ?? UserRoles.USER,
+    };
   }
 
   async unlink(userId: string, sessionId: string) {

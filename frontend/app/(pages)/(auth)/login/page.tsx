@@ -112,7 +112,7 @@ function LoginPage() {
 
       if (res.success) {
         const data = res.data;
-        authContext.login(data.accessToken, data.userId);
+        authContext.login(data.accessToken, data.userId, data.role);
       }
       setError((prev) => ({ ...prev, apiError: null }));
     } catch (e) {

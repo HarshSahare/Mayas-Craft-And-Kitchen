@@ -19,7 +19,8 @@ type AuthStatus = "LOADING" | "LOADED";
 type AuthContextType = {
   status: AuthStatus;
   userId: string | null;
-  login: (accessToken: string, id: string) => void;
+  role: string | null;
+  login: (accessToken: string, id: string, role: string) => void;
   logout: () => void;
 };
 
@@ -38,14 +39,17 @@ function AuthProvider({ children }: { children: React.ReactNode }) {
   const lockName = "auth-token";
   const [status, setStatus] = useState<AuthStatus>("LOADING");
   const [userId, setUserId] = useState<string | null>(null);
+  const [role, setRole] = useState<string | null>(null);
 
-  const login = (accessToken: string, id: string) => {
+  const login = (accessToken: string, id: string, role: string) => {
     setUserId(id);
     setStatus("LOADED");
+    setRole(role);
     tokenStore.setAccessToken(accessToken, Date.now(), refreshToken);
     BroadCastService.sendMessage(BroadCastEvents.LOGIN, {
       accessToken,
       userId: id,
+      role: role,
     });
   };
 
@@ -58,6 +62,7 @@ function AuthProvider({ children }: { children: React.ReactNode }) {
     BroadCastService.sendMessage(BroadCastEvents.LOGOUT, {});
     addLoginListener();
     setUserId(null);
+    setRole(null);
     setStatus("LOADED");
   };
 
@@ -110,14 +115,16 @@ function AuthProvider({ children }: { children: React.ReactNode }) {
 
             if (data.success) {
               refreshTries.current = 0;
-              const { accessToken, userId } = data.data;
+              const { accessToken, userId, role } = data.data;
               setUserId(userId);
+              setRole(role);
               tokenStore.setAccessToken(accessToken, Date.now(), refreshToken);
               BroadCastService.sendMessage(
                 BroadCastEvents.REFRESHED_ACCESS_TOKEN,
                 {
                   accessToken,
                   userId,
+                  role,
                 },
               );
             }
@@ -172,6 +179,7 @@ function AuthProvider({ children }: { children: React.ReactNode }) {
           (prevAccessData !== null && data.createdAt > prevAccessData.createdAt)
         ) {
           setUserId(data.userId);
+          setRole(data.role);
           setStatus("LOADED");
           tokenStore.setAccessToken(
             data.accessToken,
@@ -187,6 +195,7 @@ function AuthProvider({ children }: { children: React.ReactNode }) {
     BroadCastService.addListener(BroadCastEvents.LOGIN, (data) => {
       if (tokenStore.getAccessData() == null) {
         setUserId(data.userId);
+        setRole(data.role);
         setStatus("LOADED");
         tokenStore.setAccessToken(
           data.accessToken,
@@ -214,13 +223,15 @@ function AuthProvider({ children }: { children: React.ReactNode }) {
             const data = response.data;
 
             if (data.success) {
-              const { accessToken, userId } = data.data;
+              const { accessToken, userId, role } = data.data;
               setUserId(userId);
+              setRole(role);
               setStatus("LOADED");
               tokenStore.setAccessToken(accessToken, Date.now(), refreshToken);
               BroadCastService.sendMessage(BroadCastEvents.LOGIN, {
                 accessToken: accessToken,
                 userId: userId,
+                role: role,
               });
               BroadCastService.removeListener(BroadCastEvents.LOGIN);
             }
@@ -261,11 +272,14 @@ function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  useEffect(() => console.log("Current Status : ", status, userId), [status]);
+  useEffect(
+    () => console.log("Current Status : ", status, userId, role),
+    [status],
+  );
 
   return (
     <AuthContext.Provider
-      value={{ status, userId, login: login, logout: logout }}
+      value={{ status, userId, role, login: login, logout: logout }}
     >
       {children}
     </AuthContext.Provider>

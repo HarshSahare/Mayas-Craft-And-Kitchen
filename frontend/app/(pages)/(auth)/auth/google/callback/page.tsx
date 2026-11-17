@@ -39,7 +39,11 @@ export default function GoogleCallback() {
         const res = request.data;
 
         if (res.success) {
-          authContext.login(res.data.accessToken, res.data.userId);
+          authContext.login(
+            res.data.accessToken,
+            res.data.userId,
+            res.data.role,
+          );
           sessionStorage.removeItem("redirect_url_after_login");
           router.replace(redirectUrl || "/");
         }
