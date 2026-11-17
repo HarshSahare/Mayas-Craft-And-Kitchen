@@ -1,11 +1,8 @@
 "use client";
-import {
-  BroadCastEvents,
-  BroadCastService,
-} from "@/app/lib/api/broadcastService";
+import { BroadCastEvents, BroadCastService } from "@/app/lib/broadcastService";
 import { api } from "@/app/lib/api/client";
 import { AuthRoutes } from "@/app/lib/api/routes/auth";
-import { tokenStore } from "@/app/lib/api/token-store";
+import { tokenStore } from "@/app/lib/token-store";
 import { AxiosError, AxiosResponse } from "axios";
 import React, {
   createContext,
@@ -52,12 +49,34 @@ function AuthProvider({ children }: { children: React.ReactNode }) {
     });
   };
 
-  const logout = () => {
+  const logout = async () => {
+    await backendLogout();
+  };
+
+  const frontendLogout = () => {
     tokenStore.clearAccessToken();
     BroadCastService.sendMessage(BroadCastEvents.LOGOUT, {});
     addLoginListener();
     setUserId(null);
     setStatus("LOADED");
+  };
+
+  const backendLogout = async () => {
+    const currentToken = tokenStore.getAccessData();
+    if (currentToken === null) return;
+    try {
+      const res = await api.post(AuthRoutes.logout);
+      if (res.status === 200) {
+        frontendLogout();
+      }
+    } catch (e) {
+      if (e instanceof AxiosError && e.response) {
+        const data = e.response.data as ApiErrorResponse<api_error>;
+        console.error(data.message);
+        return;
+      }
+      console.error(e);
+    }
   };
 
   const refreshToken = async (): Promise<void> => {
@@ -107,7 +126,7 @@ function AuthProvider({ children }: { children: React.ReactNode }) {
             if (error instanceof AxiosError && error.response) {
               const data = error.response.data as ApiErrorResponse<api_error>;
               if (error.status === 401) {
-                logout();
+                frontendLogout();
                 return;
               }
               console.error("Error refreshing token: ", data.message);
@@ -139,7 +158,7 @@ function AuthProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     console.error("Reached token retry limit");
-    logout();
+    frontendLogout();
     refreshTries.current = 0;
   };
 
@@ -208,7 +227,7 @@ function AuthProvider({ children }: { children: React.ReactNode }) {
           } catch (error) {
             if (error instanceof AxiosError && error.response) {
               if (error.status === 401) {
-                logout();
+                frontendLogout();
               }
             }
           } finally {
@@ -221,10 +240,10 @@ function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const addLogoutListener = () => {
-    BroadCastService.addListener(BroadCastEvents.LOGOUT, (data) => {
+    BroadCastService.addListener(BroadCastEvents.LOGOUT, async (data) => {
       const currentToken = tokenStore.getAccessData();
       if (currentToken !== null && currentToken.createdAt < data.createdAt) {
-        logout();
+        frontendLogout();
       }
     });
   };

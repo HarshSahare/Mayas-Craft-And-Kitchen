@@ -3,10 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { useCartContext } from "../provider/contexts/cartContext";
 import { MinusCircleIcon } from "@solar-icons/react/outline";
 import { AddCircleLinearIcon } from "@solar-icons/react";
 import { TrashBinMinimalisticIcon } from "@solar-icons/react/linear";
+import { useCartContext } from "@/app/provider/contexts/cartContext";
 
 type CartItemProps = {
   id: number;

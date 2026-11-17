@@ -1,5 +1,5 @@
 import axios from "axios";
-import { tokenStore } from "./token-store";
+import { tokenStore } from "../token-store";
 
 export const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL,

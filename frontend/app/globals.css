@@ -11,6 +11,7 @@
 }
 
 @theme inline {
+  --breakpoint-xs: 30rem;
   --font-dm: var(--font-dm-sans);
   --font-dancing: var(--font-dancing-script);
   --color-primary: var(--primary-color);

@@ -1,11 +1,10 @@
 "use client";
-
-import { EmbroideryArtProducts } from "../lib/embroidery_art";
-import { KitchenProducts } from "../lib/kitchen";
-import { ModakProducts } from "../lib/modak";
-import { Products, ProductsType } from "../lib/products";
-import { useCartContext } from "../provider/contexts/cartContext";
+import { useCartContext } from "@/app/provider/contexts/cartContext";
 import CartItem from "./cartItems";
+import { Products } from "@/app/lib/products";
+import { EmbroideryArtProducts } from "@/app/lib/embroidery_art";
+import { KitchenProducts } from "@/app/lib/kitchen";
+import { ModakProducts } from "@/app/lib/modak";
 
 const CartPage = () => {
   const { items } = useCartContext();
