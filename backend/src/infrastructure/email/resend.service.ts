@@ -9,7 +9,7 @@ export class ResendService {
     html: string;
   }): Promise<void> {
     const { error } = await resend.emails.send({
-      from: env.RESEND_FROM_EMAIL,
+      from: `Jiya from ${env.APP_NAME} <${env.RESEND_FROM_EMAIL}>`,
       to: params.to,
       subject: params.subject,
       text: params.text,

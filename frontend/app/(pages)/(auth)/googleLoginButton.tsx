@@ -1,15 +1,13 @@
 import { GoogleLogin } from "@/app/lib/googleLogin";
 import Image from "next/image";
-import React, { Dispatch, SetStateAction } from "react";
+import React from "react";
 
 function GoogleLoginButton({
-  error,
   disabled,
   loading,
   setGoogleLoading,
   redirectUrl,
 }: {
-  error: string | null;
   disabled: boolean;
   loading: boolean;
   setGoogleLoading: (val: boolean) => void;
@@ -44,7 +42,7 @@ function GoogleLoginButton({
   return (
     <div className="xs:w-[80%] w-[95%] mx-auto">
       <div
-        className={` flex flex-row rounded-4xl border ${error ? "border-red-500" : "border-[#E9D6CA]"}  py-2.5 px-4 gap-2 font-dm text-[12px] justify-center ${disabled ? "opacity-80 cursor-not-allowed" : "cursor-pointer"}`}
+        className={` flex flex-row lg:text-[16px] px-4 rounded-4xl border border-[#E9D6CA] py-4  gap-2 font-dm text-[14px] justify-center ${disabled ? "opacity-80 cursor-not-allowed" : "cursor-pointer"}`}
         onClick={loginUsingGoogle}
       >
         <Image
@@ -76,9 +74,6 @@ function GoogleLoginButton({
             />
           </svg>
         )}
-      </div>
-      <div className="text-red-500 my-2 font-bold text-[14px] mx-4 font-dm text-center">
-        {error}
       </div>
     </div>
   );

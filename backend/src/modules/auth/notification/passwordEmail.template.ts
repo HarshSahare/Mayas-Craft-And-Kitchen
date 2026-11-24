@@ -51,7 +51,7 @@ export const passwordResetEmailTemplate = (resetUrl: URL) => `
             <td align="center" style="padding: 30px 24px 16px;">
               <img
                 src="https://www.mayascraftandkitchen.com/images/navbar_logo.png"
-                alt="Maya's Craft & Kitchen"
+                alt="${env.APP_NAME}"
                 width="150"
                 style="
                   display: block;
@@ -89,7 +89,7 @@ export const passwordResetEmailTemplate = (resetUrl: URL) => `
                 "
               >
                 We received a request to reset the password for your
-                Maya's Craft & Kitchen account.
+                ${env.APP_NAME} account.
               </p>
             </td>
           </tr>
@@ -308,7 +308,7 @@ export const passwordResetEmailTemplate = (resetUrl: URL) => `
                   font-weight: 700;
                 "
               >
-                Maya's Craft & Kitchen
+                ${env.APP_NAME}
               </p>
             </td>
           </tr>
@@ -330,7 +330,7 @@ export const passwordResetEmailTemplate = (resetUrl: URL) => `
 
               <br />
 
-              &copy; ${new Date().getFullYear()} Maya's Craft & Kitchen.
+              &copy; ${new Date().getFullYear()} ${env.APP_NAME}.
               All rights reserved.
             </td>
           </tr>

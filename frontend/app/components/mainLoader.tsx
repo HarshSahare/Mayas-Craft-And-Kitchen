@@ -33,7 +33,7 @@ export default function MainLoader({
   const { theme } = useTheme();
 
   return (
-    <div className={`${theme} w-screen max-w-125 mx-auto`}>
+    <div className={`${theme} w-full  mx-auto`}>
       {!loaded && (
         <div className="fixed inset-0 z-999999 *:z-999999 flex items-center justify-center bg-background">
           <div className="flex flex-col items-center gap-8">

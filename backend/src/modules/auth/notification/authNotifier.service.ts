@@ -19,8 +19,8 @@ export class AuthNotifierService implements AuthNotifier {
       case "EMAIL": {
         const subject =
           params.purpose === "SIGNUP_EMAIL"
-            ? "Verify your email address"
-            : "Your Maya's Craft & Kitchen verification code";
+            ? `Your ${env.APP_NAME} verification code is ${params.otp}`
+            : `Your ${env.APP_NAME} account link code is ${params.otp}`;
 
         await this.emailAdapter.send({
           to: params.target,
@@ -51,10 +51,10 @@ export class AuthNotifierService implements AuthNotifier {
       case "EMAIL": {
         const resetUrl = new URL("/reset-password", env.FRONTEND_URL);
         resetUrl.searchParams.set("token", params.token);
-
+        console.log(params.target);
         await this.emailAdapter.send({
           to: params.target,
-          subject: "Reset your Maya's Craft & Kitchen password",
+          subject: `Reset your ${env.APP_NAME} password`,
           text: [
             "We received a request to reset your password.",
             `Reset your password using this link: ${resetUrl.toString()}`,

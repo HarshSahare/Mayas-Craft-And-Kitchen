@@ -8,8 +8,10 @@ import { tokenStore } from "@/app/lib/token-store";
 import { api_error, ApiResponse } from "shared";
 import { SessionRefreshResponseType } from "shared/modules/auth";
 import { useAuth } from "@/app/provider/contexts/authContext";
+import { useNotificationToast } from "@/app/provider/contexts/NotificationToast";
 
 export default function GoogleCallback() {
+  const { addNotificationMessage } = useNotificationToast();
   const authContext = useAuth();
   const router = useRouter();
   const processed = useRef(false);
@@ -45,6 +47,11 @@ export default function GoogleCallback() {
             res.data.role,
           );
           sessionStorage.removeItem("redirect_url_after_login");
+          addNotificationMessage(
+            "SUCCESS",
+            "Google login",
+            "Successfully Authenticated",
+          );
           router.replace(redirectUrl || "/");
         }
       } catch (e) {
