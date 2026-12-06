@@ -1,18 +1,14 @@
 "use client";
+import AddMoreSection from "@/app/components/hamper/addMoreSection";
+import BottomCheckout from "@/app/components/hamper/bottomCheckout";
+import CustomizationSection from "@/app/components/hamper/customizationSection";
+import HelpBanner from "@/app/components/hamper/helpBanner";
+import Hero from "@/app/components/hamper/hero";
+import IncludedItems from "@/app/components/hamper/includedItems";
+import SummarySection from "@/app/components/hamper/summarySection";
+import { AddOnItemsData, AddOnItemsDataType, IncludedItemDataType, IncludedItemsData } from "@/app/lib/hamperData";
 import { useState } from "react";
-import AddMoreSection from "../components/hamper/addMoreSection";
-import BottomCheckout from "../components/hamper/bottomCheckout";
-import CustomizationSection from "../components/hamper/customizationSection";
-import HelpBanner from "../components/hamper/helpBanner";
-import Hero from "../components/hamper/hero";
-import {
-  AddOnItemsData,
-  AddOnItemsDataType,
-  IncludedItemDataType,
-  IncludedItemsData,
-} from "../lib/hamperData";
-import IncludedItems from "../components/hamper/includedItems";
-import SummarySection from "../components/hamper/summarySection";
+
 
 function HamperPage() {
   const [included, setIncluded] =

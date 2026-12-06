@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import { UserRoundedIcon } from "@solar-icons/react/outline/user-rounded";
 import { EyeClosedIcon } from "@solar-icons/react/outline/eye-closed";
 import { ArrowRightIcon } from "@solar-icons/react/outline/arrow-right";
@@ -551,4 +551,16 @@ const footer = (redirectUrl: string | null) => (
   </div>
 );
 
-export default SignUpPage;
+export default function page() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex justify-center items-center h-screen w-screen">
+          Loading...
+        </div>
+      }
+    >
+      <SignUpPage />
+    </Suspense>
+  );
+}

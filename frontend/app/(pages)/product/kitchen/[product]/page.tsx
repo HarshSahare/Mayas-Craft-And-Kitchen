@@ -4,11 +4,11 @@ import BottomBar from "@/app/components/product/bottomBar";
 import ProductFeatures from "@/app/components/product/productFeatures";
 import ProductGallery from "@/app/components/product/productGallery";
 import { notFound } from "next/navigation";
-import PriceBox from "../../../components/kitchen/priceBox";
 import DeliveryBox from "@/app/components/kitchen/deliveryBox";
 import { KitchenProducts, KitchenProductsType } from "@/app/lib/kitchen";
 import ProductInfoCards from "@/app/components/kitchen/productInfoCards";
 import { ModakProducts } from "@/app/lib/modak";
+import PriceBox from "../../../../components/kitchen/priceBox";
 
 type Props = {
   params: Promise<{

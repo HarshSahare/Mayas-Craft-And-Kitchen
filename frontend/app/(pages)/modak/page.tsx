@@ -1,7 +1,7 @@
 import React from "react";
 import Title from "./title";
-import ProductsSection from "../components/ProductsSection";
-import { ModakProducts } from "../lib/modak";
+import ProductsSection from "@/app/components/ProductsSection";
+import { ModakProducts } from "@/app/lib/modak";
 
 function Page() {
   return (

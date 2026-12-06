@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import { EyeClosedIcon } from "@solar-icons/react/outline/eye-closed";
 import { ArrowRightIcon } from "@solar-icons/react/outline/arrow-right";
 import { EyeIcon } from "@solar-icons/react/outline/eye";
@@ -363,7 +363,6 @@ function LoginPage() {
     </CredentialsLayout>
   );
 }
-export default LoginPage;
 
 const footer = (redirectUrl: string | null) => (
   <div className="font-dm flex flex-row text-[12px] lg:text-[16px] gap-2 justify-center my-4 text-[#795343] ">
@@ -376,3 +375,17 @@ const footer = (redirectUrl: string | null) => (
     </Link>
   </div>
 );
+
+export default function page() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex justify-center items-center h-screen w-screen">
+          Loading...
+        </div>
+      }
+    >
+      <LoginPage />
+    </Suspense>
+  );
+}

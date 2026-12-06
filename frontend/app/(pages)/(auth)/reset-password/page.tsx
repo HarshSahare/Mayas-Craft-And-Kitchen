@@ -1,7 +1,7 @@
 "use client";
 
 import { redirect, useRouter, useSearchParams } from "next/navigation";
-import React, { useState } from "react";
+import React, { Suspense, useState } from "react";
 import CredentialsLayout from "../CredentialLayout";
 import {
   ArrowRightIcon,
@@ -16,7 +16,7 @@ import { ApiErrorResponse, ApiResponse } from "shared";
 import { useNotificationToast } from "@/app/provider/contexts/NotificationToast";
 import { AxiosError } from "axios";
 
-function page() {
+function ResetPasswordPage() {
   const { addNotificationMessage } = useNotificationToast();
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
@@ -330,4 +330,16 @@ function page() {
   );
 }
 
-export default page;
+export default function page() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex justify-center items-center h-screen w-screen">
+          Loading...
+        </div>
+      }
+    >
+      <ResetPasswordPage />
+    </Suspense>
+  );
+}

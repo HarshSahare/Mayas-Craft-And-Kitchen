@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useState } from "react";
 import CredentialsLayout from "../CredentialLayout";
 import { ArrowRightIcon } from "@solar-icons/react/outline";
 import Link from "next/link";
@@ -14,7 +14,7 @@ import { AuthRoutes } from "@/app/lib/api/routes/auth";
 import { api } from "@/app/lib/api/client";
 import { AxiosError } from "axios";
 
-function page() {
+function ForgotPasswordPage() {
   const { addNotificationMessage } = useNotificationToast();
   const [data, setData] = useState<{
     username: string;
@@ -222,4 +222,16 @@ function page() {
   );
 }
 
-export default page;
+export default function page() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex justify-center items-center h-screen w-screen">
+          Loading...
+        </div>
+      }
+    >
+      <ForgotPasswordPage />
+    </Suspense>
+  );
+}
